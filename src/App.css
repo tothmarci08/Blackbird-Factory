@@ -1,0 +1,15 @@
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 18px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.app-header__sub {
+  color: var(--mute);
+  font-size: 15px;
+  margin: 2px 0 0;
+}

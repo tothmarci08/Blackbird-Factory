@@ -2,12 +2,12 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
-// The app is served from https://<user>.github.io/Blackbird-Factory/ on GitHub Pages,
-// so production builds need that sub-path as their base. Locally it runs from "/".
-export default defineConfig(({ command }) => ({
-  base: command === 'build' ? '/Blackbird-Factory/' : '/',
+// GitHub Pages serves the app from https://<user>.github.io/Blackbird-Factory/,
+// so every build uses that sub-path. Locally it is http://localhost:5173/Blackbird-Factory/.
+export default defineConfig({
+  base: '/Blackbird-Factory/',
   plugins: [react()],
   test: {
     include: ['src/**/*.test.ts'],
   },
-}))
+})
