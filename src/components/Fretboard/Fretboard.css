@@ -1,0 +1,42 @@
+.fretboard {
+  display: block;
+  width: 100%;
+  min-width: 860px;
+  max-width: 1400px;
+  height: auto;
+  margin: 0 auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.fretboard text {
+  font-family: var(--font-body);
+}
+
+.fretboard__string-label {
+  fill: var(--board-label);
+  font-size: 15px;
+}
+
+.fretboard__fret-number {
+  fill: var(--board-label);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.fretboard__fret-number.is-inlay {
+  fill: var(--board-label-strong);
+}
+
+.fretboard__dot text {
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.fretboard__hit {
+  cursor: pointer;
+}
+
+.fretboard__hit:hover {
+  fill: #ffffff10;
+}
