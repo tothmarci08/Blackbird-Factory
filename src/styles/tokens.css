@@ -1,0 +1,50 @@
+/*
+ * Design tokens. Every colour in the app comes from here.
+ * Interval colours are fixed app-wide: the same interval is always the same colour.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces and text */
+  --bg: light-dark(#ffffff, #121014);
+  --ink: light-dark(#17131a, #f1edf2);
+  --mute: light-dark(#5f5863, #a9a1ad);
+  --line: light-dark(#e6e1e8, #2c2730);
+  --chip: light-dark(#f4f1f5, #1e1a21);
+  --accent: #e8452c;
+  --accent-ink: #ffffff;
+
+  /* Fretboard (always dark wood, in both themes) */
+  --board-band-top: #1c120d;
+  --board-band-bottom: #0f0a08;
+  --board-wood-top: #4a2c1d;
+  --board-wood-bottom: #2a170f;
+  --board-nut: #efe6d4;
+  --board-inlay: #e9dcc6;
+  --board-wound-string: #c9a66b;
+  --board-plain-string: #d9dde2;
+  --board-label: #9d8f86;
+  --board-label-strong: #efe2d0;
+  --board-caption: #cbbfb6;
+  --board-note-neutral: #5b4a40;
+  --board-note-neutral-ink: #f2e9e1;
+
+  /* Interval colours */
+  --interval-root: #e8452c;
+  --interval-second: #f08a24;
+  --interval-third: #2f6fe0;
+  --interval-fourth: #14a3a8;
+  --interval-flat5: #8b5cf6;
+  --interval-fifth: #26a65b;
+  --interval-sixth: #d94ca0;
+  --interval-seventh: #d9a400;
+
+  /* Type */
+  --font-body: Inter, system-ui, sans-serif;
+  --font-display: Archivo, Inter, system-ui, sans-serif;
+
+  /* Layout */
+  --page-max: 1240px;
+  --page-pad: max(16px, 4vw);
+  --radius: 12px;
+}
