@@ -46,3 +46,14 @@ export function useSound() {
     if (settings.sound) pluck(midi)
   }, [settings.sound])
 }
+
+/** Seconds between the strings of a strummed chord. */
+const STRUM_GAP = 0.035
+
+/** Like useSound(), for several notes: strummed together, or one after another with a bigger gap. */
+export function usePlayNotes() {
+  const { settings } = useSettings()
+  return useCallback((midis: readonly number[], gap: number = STRUM_GAP) => {
+    if (settings.sound) midis.forEach((midi, i) => pluck(midi, i * gap, gap === STRUM_GAP ? 0.26 : 0.35))
+  }, [settings.sound])
+}

@@ -17,8 +17,8 @@ export interface FretMark {
   color: string
   /** Text colour. Defaults to white. */
   textColor?: string
-  /** "strong" is the main point of the picture, "soft" is supporting context. */
-  emphasis?: 'strong' | 'normal' | 'soft'
+  /** "strong" is the main point of the picture, "soft" is supporting context, "faint" is only a hint. */
+  emphasis?: 'strong' | 'normal' | 'soft' | 'faint'
 }
 
 export interface FretboardProps {
@@ -32,8 +32,8 @@ export interface FretboardProps {
   label: string
 }
 
-const RADIUS = { strong: 17, normal: 15, soft: 13 } as const
-const OPACITY = { strong: 1, normal: 1, soft: 0.8 } as const
+const RADIUS = { strong: 17, normal: 15, soft: 13, faint: 12 } as const
+const OPACITY = { strong: 1, normal: 1, soft: 0.8, faint: 0.4 } as const
 
 /**
  * The guitar neck as an SVG: right-handed, standard tuning, nut on the left,
@@ -153,7 +153,7 @@ function Dot({ mark, x, y }: { mark: FretMark; x: number; y: number }) {
         x={x}
         y={y + 5.5}
         fill={mark.textColor ?? '#fff'}
-        fontSize={mark.label.length > 2 ? 12 : emphasis === 'soft' ? 13 : 15}
+        fontSize={mark.label.length > 2 ? 12 : RADIUS[emphasis] < 15 ? 13 : 15}
         textAnchor="middle"
       >
         {mark.label}

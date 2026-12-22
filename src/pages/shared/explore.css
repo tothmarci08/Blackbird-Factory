@@ -1,0 +1,152 @@
+/* Layout shared by the Explore pages: controls on top, the neck, then the explanation. */
+.page-top {
+  display: grid;
+  gap: 10px;
+  padding-block: 16px 14px;
+}
+
+.page-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 16px;
+}
+
+.page-title p {
+  margin: 0;
+  font-size: 18px;
+}
+
+.page-title__symbol {
+  font: 700 22px var(--font-display);
+  color: var(--mute);
+}
+
+.page-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  align-items: center;
+}
+
+.page-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 34px 48px;
+  padding-block: 28px 56px;
+}
+
+.page-body__wide {
+  grid-column: 1 / -1;
+}
+
+.page-body h3 + .mute {
+  margin-top: -4px;
+}
+
+@media (max-width: 860px) {
+  .page-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+/* What each note does: a coloured dot, then a sentence */
+.roles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.roles li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  max-width: 68ch;
+}
+
+.roles__dot {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 700;
+}
+
+/* Cards for chords, shapes and progression steps */
+.card-row {
+  display: grid;
+  gap: 8px;
+}
+
+.card {
+  border: 1px solid var(--line);
+  background: var(--chip);
+  border-radius: var(--radius);
+  padding: 8px 6px;
+  min-height: 64px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.card b {
+  display: block;
+  font: 700 20px/1.25 var(--font-display);
+}
+
+.card small {
+  display: block;
+  color: var(--mute);
+  font-size: 15px;
+}
+
+.card[aria-pressed='true'],
+.card.is-current {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+.btn {
+  border: 0;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-radius: var(--radius);
+  padding: 0 18px;
+  min-height: 42px;
+  font-weight: 700;
+}
+
+.btn--quiet {
+  background: var(--chip);
+  color: var(--ink);
+}
+
+.btn:disabled,
+.choices__btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .card-row {
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)) !important;
+  }
+}
+
+/* Room for the pinned neck, see keepInView.ts */
+@media (min-width: 860px) and (min-height: 640px) {
+  .page-body .card {
+    scroll-margin-top: 400px;
+  }
+}

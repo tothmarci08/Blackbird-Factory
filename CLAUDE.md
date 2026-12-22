@@ -33,7 +33,7 @@ The full plan lives in the "Guitarmaxx plan" doc in the Claude project. Its esse
 
 ### Interval colours
 
-Defined once in `src/styles/tokens.css` and mapped in `src/music/intervals.ts` (`intervalColor`). Never hard-code them elsewhere.
+Defined once in `src/styles/tokens.css` and mapped in `src/music/tones.ts` (`toneColorVar`, by scale step) and `src/music/intervals.ts` (`intervalColorVar`, by half steps). Never hard-code them elsewhere.
 
 | Interval      | Colour | Token                     |
 | ------------- | ------ | ------------------------- |
@@ -41,7 +41,7 @@ Defined once in `src/styles/tokens.css` and mapped in `src/music/intervals.ts` (
 | 2nd / 9th     | orange | `--interval-second`       |
 | 3rd (b3, 3)   | blue   | `--interval-third`        |
 | 4th / 11th    | teal   | `--interval-fourth`       |
-| b5 / tritone  | purple | `--interval-flat5`        |
+| b5, #4, #5    | purple | `--interval-flat5`        |
 | 5th           | green  | `--interval-fifth`        |
 | 6th / 13th    | pink   | `--interval-sixth`        |
 | 7th (b7, 7)   | gold   | `--interval-seventh`      |
@@ -63,7 +63,7 @@ Defined once in `src/styles/tokens.css` and mapped in `src/music/intervals.ts` (
 ## Build order
 
 1. **Foundation** (done in the first PR): Vite project, music-logic module with tests, Fretboard component, sound toggle, GitHub Pages deploy, the Neck page.
-2. **Explore tools**: rebuild the prototype's Neck, Chords, Scales and Circle of fifths pages properly, plus settings.
+2. **Explore tools** (done in the second PR): rebuild the prototype's Neck, Chords, Scales and Circle of fifths pages properly, plus settings.
 3. **Topic page template**, tested with "The minor chord".
 4. Modules 1 to 4. 5. Modules 5 to 7 plus the progression builder. 6. Modules 8 to 10. 7. Polish.
 
@@ -82,13 +82,18 @@ The owner reviews each milestone before the next one starts. Lesson text is revi
 
 ```
 src/
-  music/            pure music logic: notes, intervals, tuning (+ *.test.ts)
+  music/            pure music logic (+ *.test.ts): notes, intervals, tuning, tones (chord and scale notes),
+                    spelling (Eb or D#), chords, voicings (playable shapes), scales, keys
   components/
     Fretboard/      the neck as SVG; geometry.ts holds the tested layout maths
-    SettingsBar/    sound, labels, frets, sharps/flats switches
-  settings/         Settings type, localStorage parsing, React context, useSound()
+    BoardBand/      the full-width neck with its caption, used by every Explore page
+    BuildingBlocks/ notes as circles with the gaps between them
+    NoteRuler/ ChordDiagram/ CircleOfFifths/ RootPicker/ Choices/ Segmented/
+  explore/          the chosen page, root, chord, scale and key, kept in the address (#/chords?root=C&type=min)
+  settings/         Settings type, localStorage parsing, React context, useSound(), usePlayNotes()
   sound/            plucked-string synth
-  pages/neck/       the Neck page and the logic that picks its dots
+  pages/            neck, chords, scales, circle, settings. Texts sit in chordCopy.ts, scaleCopy.ts, progressions.ts
+  pages/shared/     dots for chords and scales, generated sentences, shared page layout CSS
   styles/           tokens.css (all colours) and global.css
 ```
 
@@ -97,7 +102,10 @@ src/
 - Music logic stays pure (no React, no DOM) and every new function gets a unit test.
 - Pitch classes are 0 to 11 from C. Notes with an octave are MIDI numbers (60 = middle C). Strings are 0 (low E) to 5 (high e).
 - The Fretboard component only draws the marks it is given. Pages decide what to show.
-- Play sounds through `useSound()`, which respects the sound setting. Never call the synth directly from a page.
+- Note names of chords, scales and keys come from `spell()`, never from `noteName()`, so C minor has an Eb and not a D#.
+  The sharps/flats setting only decides ties and the Neck page.
+- Link to a chord, scale or key with `hrefTo()` from `useExplore()`.
+- Play sounds through `useSound()` or `usePlayNotes()`, which respect the sound setting. Never call the synth directly from a page.
 - Keep text plain and friendly, in short sentences. Avoid jargon until it has been introduced.
 - Work in small commits on a feature branch, and open a pull request for the owner to try before merging.
 

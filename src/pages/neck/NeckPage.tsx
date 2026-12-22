@@ -1,18 +1,21 @@
 import { useMemo, useState } from 'react'
-import { Fretboard } from '../../components/Fretboard'
-import { PITCH_CLASSES, STANDARD_TUNING, midiAt, noteName, pitchClassAt, positionsOf, type FretPosition } from '../../music'
+import { BoardBand } from '../../components/BoardBand/BoardBand'
+import { RootPicker } from '../../components/RootPicker/RootPicker'
+import { Segmented } from '../../components/Segmented/Segmented'
+import { useExplore } from '../../explore/ExploreContext'
+import { STANDARD_TUNING, midiAt, noteName, pitchClassAt, positionsOf, type FretPosition } from '../../music'
 import { useSettings, useSound } from '../../settings/SettingsContext'
 import { neckMarks, type NeckView } from './neckMarks'
-import './NeckPage.css'
 
 /**
- * The first page: the neck as a map. Pick a note and see everywhere it lives,
+ * The neck as a map. Pick a note and see everywhere it lives,
  * or show every note and see how they relate to it.
  */
 export function NeckPage() {
   const { settings } = useSettings()
   const play = useSound()
-  const [root, setRoot] = useState(0)
+  const { selection, select, hrefTo } = useExplore()
+  const { root } = selection
   const [view, setView] = useState<NeckView>('one')
   const [naturalOnly, setNaturalOnly] = useState(false)
 
@@ -23,12 +26,12 @@ export function NeckPage() {
   )
 
   function pickRoot(pc: number) {
-    setRoot(pc)
+    select({ root: pc })
     play(48 + pc)
   }
 
   function onPositionClick(pos: FretPosition) {
-    setRoot(pitchClassAt(pos))
+    select({ root: pitchClassAt(pos) })
     play(midiAt(pos))
   }
 
@@ -46,56 +49,40 @@ export function NeckPage() {
         : `Red dots are ${name}. The faint dots are every other note${naturalOnly ? ' without a sharp or flat' : ''}.`
 
   return (
-    <article className="neck-page">
-      <div className="wrap neck-page__intro">
-        <h2>Every {name} on the neck</h2>
-        <p className="neck-page__idea">
-          There are only 12 notes. They repeat across the strings and again every 12 frets, so once you can find one note,
-          you can find it everywhere.
-        </p>
-
-        <div className="neck-page__controls">
-          <div className="root-picker" role="group" aria-label="Choose a note">
-            {PITCH_CLASSES.map((pc) => (
-              <button key={pc} type="button" className="root-picker__btn" aria-pressed={pc === root} onClick={() => pickRoot(pc)}>
-                {noteName(pc, settings.accidental)}
-              </button>
-            ))}
-          </div>
-          <div className="neck-page__view">
-            <div className="seg" role="group" aria-label="What to show">
-              <button type="button" aria-pressed={view === 'one'} onClick={() => setView('one')}>
-                Only {name}
-              </button>
-              <button type="button" aria-pressed={view === 'all'} onClick={() => setView('all')}>
-                All notes
-              </button>
-            </div>
-            {view === 'all' && (
-              <label className="check">
-                <input type="checkbox" checked={naturalOnly} onChange={(e) => setNaturalOnly(e.target.checked)} />
-                Hide sharps and flats
-              </label>
-            )}
-          </div>
+    <article>
+      <div className="wrap page-top">
+        <div className="page-title">
+          <h2>Every {name} on the neck</h2>
+          <p>There are only 12 notes, and they repeat. Find one everywhere and you can find them all.</p>
+        </div>
+        <RootPicker root={root} onPick={pickRoot} nameOf={(pc) => noteName(pc, settings.accidental)} />
+        <div className="page-controls">
+          <Segmented
+            label="What to show"
+            value={view}
+            onChange={setView}
+            options={[
+              { value: 'one', label: `Only ${name}` },
+              { value: 'all', label: 'All notes' },
+            ]}
+          />
+          {view === 'all' && (
+            <label className="check">
+              <input type="checkbox" checked={naturalOnly} onChange={(e) => setNaturalOnly(e.target.checked)} />
+              Hide sharps and flats
+            </label>
+          )}
         </div>
       </div>
 
-      <section className="board-band" aria-label="Fretboard">
-        <div className="board-band__scroll">
-          <Fretboard
-            frets={settings.frets}
-            marks={marks}
-            onPositionClick={onPositionClick}
-            label={`Guitar fretboard showing every ${name}`}
-          />
-        </div>
-        <p className="board-band__caption">
-          {caption} Click any note to make it the new root{settings.sound ? ' and hear it' : ''}.
-        </p>
-      </section>
+      <BoardBand
+        marks={marks}
+        onPositionClick={onPositionClick}
+        label={`Guitar fretboard showing every ${name}`}
+        caption={`${caption} Click any note to make it the new root${settings.sound ? ' and hear it' : ''}.`}
+      />
 
-      <div className="wrap neck-page__body">
+      <div className="wrap page-body">
         <section>
           <h3>Where {name} lives</h3>
           <p className="mute">Between the open strings and the 12th fret, {name} is here. Above fret 12 it all repeats.</p>
@@ -155,6 +142,10 @@ export function NeckPage() {
             <li>Find {name} on the low E string, then use the octave shape to find it on the D string without looking here.</li>
             <li>Do the same for a new note each day. Start with the natural notes on the low E and A strings.</li>
           </ol>
+          <p>
+            Next, see what you can build on {name}: its <a href={hrefTo({ page: 'chords' })}>chords</a> and its{' '}
+            <a href={hrefTo({ page: 'scales' })}>scales</a>.
+          </p>
         </section>
       </div>
     </article>

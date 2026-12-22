@@ -13,6 +13,7 @@
   --chip: light-dark(#f4f1f5, #1e1a21);
   --accent: #e8452c;
   --accent-ink: #ffffff;
+  --accent-soft: light-dark(#fbdcd5, #4a231c);
 
   /* Fretboard (always dark wood, in both themes) */
   --board-band-top: #1c120d;
