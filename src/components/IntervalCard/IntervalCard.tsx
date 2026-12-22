@@ -5,7 +5,7 @@ import {
   tones,
 } from '../../music'
 import { usePlayNotes, useSettings } from '../../settings/SettingsContext'
-import { WavePair } from '../WavePair/WavePair'
+import { Waves } from '../Waves/Waves'
 import { INTERVAL_SOUND } from './intervalCopy'
 import './IntervalCard.css'
 
@@ -57,7 +57,7 @@ export function IntervalCard({ lowName, lowMidi, lowHertz, label, lowColor, high
         <b>In hertz.</b> {lowName} is {hertzText(lowHertz)}, {highName} is {hertzText(highHertz)}. That is{' '}
         {(highHertz / lowHertz).toFixed(2)} times as fast, {semitones === 6 ? 'which is not close to any simple fraction' : `very close to ${upper}/${lower}`}.
       </p>
-      <WavePair lowName={lowName} highName={highName} semitones={semitones} lowColor={lowColor} highColor={highColor} />
+      <Waves notes={[{ name: lowName, semitones: 0, color: lowColor }, { name: highName, semitones, color: highColor }]} />
       <p>
         <b>Why it sounds that way.</b> {sound}
       </p>

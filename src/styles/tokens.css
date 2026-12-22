@@ -7,6 +7,8 @@
 
   /* Surfaces and text */
   --bg: light-dark(#ffffff, #121014);
+  /* Behind the explanation blocks, so each stands apart */
+  --desk: light-dark(#ece7ee, #0a090b);
   --ink: light-dark(#17131a, #f1edf2);
   --mute: light-dark(#5f5863, #a9a1ad);
   --line: light-dark(#e6e1e8, #2c2730);
@@ -48,4 +50,13 @@
   --page-max: 1240px;
   --page-pad: max(16px, 4vw);
   --radius: 12px;
+}
+
+/* Set by the day and night switch. light-dark() above follows color-scheme. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }

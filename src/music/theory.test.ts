@@ -3,6 +3,7 @@ import {
   CHORDS, CIRCLE, SCALES, chordFromNumeral, chordType, diatonicChords, diffTones, findVoicings, gapName, keyOf, keysWithChord,
   labelSemitones, midiAt, newNotes, optionalSemitones, pitchClass, pitchOfName, relativeKey, rootNameFor, scalePositions, scaleSteps,
   scaleType, spell, toneColor, toneName, tones, voicingPositions, voicingText, highestFret, PITCH_CLASSES, circleIndex,
+  homeChord, leanings, oneStringStart, phraseNotes, phrasePositions,
 } from '.'
 
 const names = (list: { name: string }[]) => list.map((t) => t.name).join(' ')
@@ -175,5 +176,35 @@ describe('keys', () => {
     expect(['I', 'V', 'vi', 'IV', 'ii7', 'V7', 'Imaj7'].map(inC)).toEqual(['C', 'G', 'Am', 'F', 'Dm7', 'G7', 'Cmaj7'])
     expect(['i', 'VI', 'V', 'ii°'].map((n) => chordFromNumeral(n, keyOf(9, 'minor')).symbol)).toEqual(['Am', 'F', 'E', 'Bdim'])
     expect(() => chordFromNumeral('H', keyOf(0, 'major'))).toThrow()
+  })
+})
+
+describe('scale helpers', () => {
+  const major = scaleType('major').tones
+  it('knows which notes rest and where the others lean', () => {
+    expect(homeChord(major).map((t) => t.label)).toEqual(['1', '3', '5'])
+    expect(homeChord(scaleType('locrian').tones).map((t) => t.label)).toEqual(['1', 'b3', 'b5'])
+    const lean = (label: string) => leanings(major.find((t) => t.label === label)!, major).map((l) => [l.to.label, l.frets])
+    expect(lean('5')).toEqual([])
+    expect(lean('7')).toEqual([['1', 1]])
+    expect(lean('4')).toEqual([['3', -1]])
+    expect(lean('2')).toEqual([['1', -2], ['3', 2]])
+  })
+  it('reads phrases with octave marks', () => {
+    expect(phraseNotes("7, 1 b3 1'").map((n) => n.semitones)).toEqual([-1, 0, 3, 12])
+  })
+  it('places a phrase within reach, on the right notes', () => {
+    for (let root = 0; root < 12; root++) {
+      const notes = [-5, -1, 0, 4, 7, 12]
+      const places = phrasePositions(root, notes)
+      const frets = places.map((p) => p.fret)
+      expect(Math.min(...frets)).toBeGreaterThanOrEqual(0)
+      expect(Math.max(...frets) - Math.min(...frets)).toBeLessThanOrEqual(5)
+      places.forEach((p, i) => expect(midiAt(p) - midiAt(places[2]!)).toBe(notes[i]))
+    }
+  })
+  it('starts one-string scales near the nut', () => {
+    expect(oneStringStart(0)).toEqual({ string: 1, fret: 3 })
+    expect(oneStringStart(4)).toEqual({ string: 0, fret: 0 })
   })
 })

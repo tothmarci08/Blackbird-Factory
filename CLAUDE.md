@@ -19,7 +19,8 @@ The full plan lives in the "Guitarmaxx plan" doc in the Claude project. Its esse
 - **No standard notation.** Only the fretboard, note names and intervals.
 - **No audio examples.** The built-in plucked-string synth is the only sound.
 - **No screen quizzes, scores or streaks.** Practice happens on the guitar, as "On the guitar" tasks.
-- **Explanations go under the visuals.** The fretboard carries the idea, the text explains what you're looking at.
+- **Day and night mode**, with a small switch in the header. Follows the computer until switched. Every colour needs both versions.
+- **Explanations go under the visuals**, in clearly separate blocks. The fretboard carries the idea, the text explains what you're looking at.
 
 ## Design principles
 
@@ -89,7 +90,11 @@ src/
     BoardBand/      the full-width neck with its caption, used by every Explore page
     BuildingBlocks/ notes as circles with the gaps between them
     IntervalCard/   one interval explained: its name, hertz, waves, and why it sounds that way
-    WavePair/ FifthsChain/ OvertoneRow/
+    Lessons/        the explanations under the neck: numbered cards with a picture, the text and an "In short"
+    Waves/ FifthsChain/ OvertoneRow/ OvertoneMatch/ ScaleFormula/ (a formula held against the major scale)
+    ChangeList/     what each note does from chord to chord
+    ShapeBreakdown/ a chord shape, string by string
+    ThemeSwitch/    the day and night switch in the header
     NoteRuler/ ChordDiagram/ CircleOfFifths/ RootPicker/ Choices/ Segmented/
   explore/          the chosen page, root, chord, scale and key, kept in the address (#/chords?root=C&type=min)
   settings/         Settings type, localStorage parsing, React context, useSound(), usePlayNotes()
@@ -110,6 +115,8 @@ src/
 - Play sounds through `useSound()` or `usePlayNotes()`, which respect the sound setting. Never call the synth directly from a page.
 - **Explain, don't just describe.** Never only say a sound is "dark" or "tense". Say why: use hertz, simple ratios (3 : 2), how
   often waves meet, and how far each note is from a calm one. Never drop a term like "minor 3rd" without explaining or linking it.
+- **Go deep.** The owner wants explanations that build up full understanding. Work out an example with the real notes on screen,
+  say why at every step, and link to what it builds on. One idea per `Lessons` card, in an order where each builds on the last.
 - Write explanations with `{b3}` or `{b3:hz}` placeholders and `fillText()`, so they name the real notes on screen.
 - Physics claims must be true. Say so when a feeling is partly habit, and when frets only come close to a ratio.
 - Keep text plain and friendly, in short sentences. Avoid jargon until it has been introduced.

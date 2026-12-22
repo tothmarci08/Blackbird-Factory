@@ -129,3 +129,55 @@ export const DEGREE_ROLES: Record<string, string> = {
   b7: 'Two frets below home. A relaxed way back.',
   '7': 'One fret below home. The strongest pull upwards.',
 }
+
+/** A short melody that shows what makes the scale special. See phraseNotes() for how it is written. */
+export const SCALE_PHRASES: Record<ScaleId, { notes: string; text: string }> = {
+  major: {
+    notes: '5, 6, 7, 1 2 3 1',
+    text: 'It climbs towards home. Stop on {7} for a moment: it is one fret below {1} and sounds unfinished. Then play {1} and feel it click into place. The {3} near the end tells you home is major.',
+  },
+  minor: {
+    notes: '5 b6 5 4 b3 2 1',
+    text: 'It leans up to {b6} and sinks back to {5}. That one-fret sigh is the most typical sound of minor. Then it walks down over {b3}, which makes home dark, and settles on {1}.',
+  },
+  minorPentatonic: {
+    notes: "1' b7 5 4 b3 1",
+    text: 'Straight down through the whole scale. There are no one-fret steps, so nothing pulls or leans. Each note just hangs there. Try stopping on any of them: it always sounds like you meant it.',
+  },
+  majorPentatonic: {
+    notes: '1 2 3 5 6 5 3 1',
+    text: 'Up and back down. {3} makes it bright, and {6} is a soft top to turn around on. Notice that {7} is missing, so nothing pushes you upwards at the end. It simply comes down.',
+  },
+  blues: {
+    notes: '5 b5 4 b3 1',
+    text: 'Slide down from {5} through {b5} to {4}, one fret at a time. {b5} is short and gritty. Hold it longer and it sounds wrong, pass through it and it sounds like blues.',
+  },
+  dorian: {
+    notes: '1 b3 4 5 6 5 4 1',
+    text: 'It begins like any minor melody. Then {6} comes, where you would expect the darker {b6}, and the light changes. Play it once with {b6} and once with {6} to hear what Dorian is.',
+  },
+  phrygian: {
+    notes: '1 b2 b3 b2 1',
+    text: 'It never goes far from home, but {b2} is only one fret above it and presses down. Play it slowly on low strings and let {b2} hang before you drop to {1}.',
+  },
+  lydian: {
+    notes: '1 3 #4 5 #4 3',
+    text: 'Rise over {3} to {#4} and touch {5}. In plain major there would be a {4} here, which sinks to {3}. {#4} lifts instead. The phrase ends in the air, because that is what Lydian does best.',
+  },
+  mixolydian: {
+    notes: '5 3 2 1 b7, 1',
+    text: 'It comes down like major, then dips below home to {b7} and steps back up two frets. With {7} it would be pulled home. With {b7} it strolls home.',
+  },
+  locrian: {
+    notes: 'b5 4 b3 b2 1',
+    text: 'All the way down from {b5}. You land on {1}, but it doesn’t feel solid, because the {5} that would support it isn’t there. Feeling unsure at the end is right.',
+  },
+  harmonicMinor: {
+    notes: "1' 7 b6 5",
+    text: 'From the high {1} down one fret to {7}, then the big leap of 3 frets to {b6}, then one fret to {5}. Small, big, small. That is the whole flavour of the scale in four notes.',
+  },
+  melodicMinor: {
+    notes: "1 2 b3 4 5 6 7 1'",
+    text: 'The first half says minor, because of {b3}. The second half climbs exactly like a major scale and gets pulled into {1} by {7}. The change of mood in the middle is the point.',
+  },
+}

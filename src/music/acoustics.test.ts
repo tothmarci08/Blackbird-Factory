@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   CHORDS, SCALES, chordMove, chordType, explainNumber, explainQuality, fifthsFromRoot, fretMultiplier, isUnbrokenChain, labelSemitones,
-  lettersTo, meetingPoints, overtones, pitchClass, ratioOf, scaleType, spell, toneHertz,
+  lettersTo, meetingPoints, overtoneMatches, overtones, pitchClass, ratioOf, scaleType, spell, toneHertz, walkInFifths,
 } from '.'
 
 describe('ratios', () => {
@@ -16,6 +16,16 @@ describe('ratios', () => {
   })
   it('meet often for a 5th, rarely for a 2nd, and never for a tritone', () => {
     expect([12, 7, 5, 4, 3, 2, 6, 1].map((s) => meetingPoints(s).length)).toEqual([12, 6, 4, 3, 2, 1, 0, 0])
+  })
+  it('find the shared pattern of a whole chord', () => {
+    expect(meetingPoints(0, 4, 7)).toEqual([4, 8, 12]) // major, 4 : 5 : 6
+    expect(meetingPoints(0, 3, 7)).toEqual([10]) // minor, 10 : 12 : 15
+    expect(meetingPoints(0, 3, 6)).toEqual([]) // diminished
+  })
+  it('find the overtones two notes share', () => {
+    expect(overtoneMatches(7)).toEqual([{ low: 3, high: 2 }, { low: 6, high: 4 }])
+    expect(overtoneMatches(4)).toEqual([{ low: 5, high: 4 }])
+    expect(overtoneMatches(6)).toEqual([])
   })
   it('give the whole-number patterns named in the chord texts', () => {
     const pattern = (id: Parameters<typeof chordType>[0], base: number) =>
@@ -83,5 +93,19 @@ describe('chordMove', () => {
   it('has nothing to move between a chord and itself', () => {
     expect(chordMove(chord(0, 'maj'), chord(0, 'maj')).moves).toEqual([])
     expect(scaleType('major').tones).toHaveLength(7)
+  })
+})
+
+describe('walkInFifths', () => {
+  it('reaches notes with only 5ths and octaves', () => {
+    expect(walkInFifths(9, '1')).toMatchObject({ steps: 0, octaves: 0 })
+    expect(walkInFifths(9, '5')).toMatchObject({ steps: 1, octaves: 0, hertz: 330 })
+    expect(walkInFifths(9, '4')).toMatchObject({ steps: -1, octaves: 1 })
+  })
+  it('lands less than 1% from the fret for every scale note', () => {
+    for (const t of SCALES.flatMap((s) => s.tones)) {
+      const hz = toneHertz(0, t.semitones)
+      expect(Math.abs(walkInFifths(0, t.label).hertz / hz - 1), t.label).toBeLessThan(0.01)
+    }
   })
 })

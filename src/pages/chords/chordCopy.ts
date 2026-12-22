@@ -159,3 +159,91 @@ export const TONE_ROLES: Record<string, string> = {
   '7': 'One fret below the next root. It adds a soft, dreamy glow.',
   '9': 'The 2nd, an octave higher. Pure colour: the chord works without it.',
 }
+
+/** How to read the chord's symbol, so the name tells you the notes. */
+export const CHORD_READING: Record<ChordId, string> = {
+  maj: 'A letter on its own always means a major chord. So “{1}” is short for {1} major. It is the default, and every other symbol says what is different.',
+  min: 'The small “m” means minor: the 3rd is the small one. Nothing else changes compared with plain {1}. You may also see {1}min or {1}-.',
+  dim: '“dim” is short for diminished, which means made smaller. It tells you about the 5th, which is one fret smaller than normal. The 3rd is small too. You may also see {1}°.',
+  aug: '“aug” is short for augmented, which means made bigger. It tells you about the 5th, which is one fret bigger than normal. The 3rd stays major. You may also see {1}+.',
+  sus2: '“sus” is short for suspended: the 3rd is held back. The number says what you play in its place, here the 2.',
+  sus4: '“sus” is short for suspended: the 3rd is held back. The number says what you play in its place, here the 4. If you see only “sus”, it means this one.',
+  p5: 'The 5 means: only the root and the 5th. Strictly speaking it’s an interval and not a chord, because a chord needs three different notes. Everybody calls it a power chord anyway.',
+  dom7: 'A plain 7 always means the b7, two frets below the octave, added to a major chord. That is a little unfair, because the real 7 of the major scale is one fret higher. That one has to be written as “maj7”. “Dominant” is an old word for the 5th step of a key, where this chord lives.',
+  maj7: '“maj7” means the major 7th, the real 7 of the major scale, one fret below the octave. The word “maj” belongs to the 7, not to the chord. The chord underneath is major anyway.',
+  min7: 'Two facts in one symbol: “m” makes the 3rd small, and “7” adds the b7. A plain 7 always means b7, never the major 7th.',
+  m7b5: 'Read it piece by piece: “m” makes the 3rd small, “7” adds the b7, “b5” lowers the 5th by one fret. The other name, half-diminished, is written {1}ø.',
+  dim7: 'A diminished chord with a diminished 7th. That is a minor 7th made one fret smaller again, written bb7. On the neck it is the same fret as the 6.',
+  add9: '“add” means: play the plain major chord and add this one note. The 9 is the 2 an octave higher. If it said {1}9, without “add”, there would be a b7 as well.',
+  six: 'A major chord with the 6 of the major scale added. No “add” needed, 6 always means this.',
+  m6: 'The “m” belongs to the chord: the 3rd is small. The 6 is the normal 6 of the major scale, not lowered.',
+  dom9: 'The numbers 7, 9, 11 and 13 stack up. A 9 means: the 7 chord (with b7), plus the 9 on top. The 9 is the 2 an octave higher.',
+}
+
+/** A short progression that shows the chord doing its job, as [step of the scale, chord type]. */
+export const CHORD_EXAMPLE: Record<ChordId, { chords: readonly (readonly [string, ChordId])[]; text: string }> = {
+  maj: {
+    chords: [['1', 'maj'], ['4', 'maj'], ['5', 'maj'], ['1', 'maj']],
+    text: 'Three major chords and nothing else. The first {1} is home. {4} moves away, {5} creates a pull, and the last {1} sounds like arriving. The same chord, but you hear it differently because of the trip.',
+  },
+  min: {
+    chords: [['1', 'min'], ['b6', 'maj'], ['b7', 'maj'], ['1', 'min']],
+    text: 'Here the minor chord is home. The two major chords climb back up to it, two frets at a time. Notice that they don’t cheer it up. Home decides the mood.',
+  },
+  dim: {
+    chords: [['1', 'dim'], ['b2', 'maj']],
+    text: 'The diminished chord leans into the major chord one fret higher. Stop on the first chord for a moment and feel how unfinished it is.',
+  },
+  aug: {
+    chords: [['1', 'maj'], ['1', 'aug'], ['4', 'maj']],
+    text: 'One note climbs through all three chords: {5}, {#5}, {6}, one fret at a time. The augmented chord is the middle of that climb.',
+  },
+  sus2: {
+    chords: [['1', 'maj'], ['1', 'sus2'], ['1', 'maj']],
+    text: 'Lift the 3rd down to the 2 and put it back. The chord opens up for a moment and closes again. It decorates one chord without leaving it.',
+  },
+  sus4: {
+    chords: [['5', 'maj'], ['1', 'sus4'], ['1', 'maj']],
+    text: 'You expect {1} after {5}, but the sus4 delays it. When the 4 finally drops to the 3, the arrival feels bigger because you had to wait.',
+  },
+  p5: {
+    chords: [['1', 'p5'], ['b7', 'p5'], ['4', 'p5'], ['1', 'p5']],
+    text: 'The same two-finger shape in three places. Is it major or minor? You can’t tell, and that’s the point. A singer or a bass can decide.',
+  },
+  dom7: {
+    chords: [['1', 'dom7'], ['4', 'maj']],
+    text: 'The strongest “going home” there is. Here {4} is home and {1}7 pushes you there. Look at the two notes that move by a single fret.',
+  },
+  maj7: {
+    chords: [['1', 'maj7'], ['4', 'maj7'], ['1', 'maj7']],
+    text: 'Two soft chords swinging back and forth. There is no strong pull anywhere, so it can go on forever without feeling stuck.',
+  },
+  min7: {
+    chords: [['1', 'min7'], ['4', 'dom7'], ['b7', 'maj7']],
+    text: 'The min7 opens the trip, the 7 chord pulls, the maj7 is home. This is the ii–V–I in {b7} major. The min7 is calm enough to start from and shares two notes with the next chord.',
+  },
+  m7b5: {
+    chords: [['1', 'm7b5'], ['4', 'dom7'], ['b7', 'min']],
+    text: 'The minor version of the same trip. The home at the end is {b7} minor. The b5 of the first chord already belongs to that darker key.',
+  },
+  dim7: {
+    chords: [['1', 'dim7'], ['b2', 'min']],
+    text: 'All four notes are restless, and nearly all of them move by a step at once. Try the major chord on the same root as well. It works just as well.',
+  },
+  add9: {
+    chords: [['1', 'add9'], ['4', 'maj'], ['1', 'add9']],
+    text: 'Use it exactly where a plain {1} would be. Nothing changes in the direction of the music, only in its colour.',
+  },
+  six: {
+    chords: [['1', 'maj'], ['1', 'six'], ['1', 'dom7'], ['4', 'maj']],
+    text: 'One note climbs above a still chord: {5}, {6}, {b7}. Then it falls to {6}, which is the 3rd of {4}. The 6 chord is a step on that path.',
+  },
+  m6: {
+    chords: [['1', 'min'], ['1', 'min7'], ['1', 'm6']],
+    text: 'One note walks down on top of the same chord: {1}, {b7}, {6}. The mood keeps shifting while the chord stays where it is.',
+  },
+  dom9: {
+    chords: [['1', 'dom9'], ['4', 'dom9'], ['1', 'dom9']],
+    text: 'Two 9 chords in a groove. None of them goes home. As in blues, the tension itself is the sound, and the 9 keeps it smooth.',
+  },
+}

@@ -103,3 +103,57 @@ export function scalePositions(root: number, type: ScaleType): ScalePosition[] {
 export function scalePositionKeys(p: ScalePosition): Set<string> {
   return new Set(p.positions.map(positionKey))
 }
+
+export interface Leaning {
+  to: Tone
+  /** Frets to get there, minus is down. */
+  frets: number
+}
+
+/** The chord that feels like home in a scale: its root, 3rd and 5th. Locrian has to make do with a b5. */
+export function homeChord(list: readonly Tone[]): Tone[] {
+  const pick = (...labels: string[]) => labels.map((l) => list.find((t) => t.label === l)).find((t) => t !== undefined)
+  return [pick('1'), pick('3', 'b3'), pick('5', 'b5')].filter((t) => t !== undefined)
+}
+
+/** Where a scale note wants to go: the closest notes of the home chord. Empty for notes that are already in it. */
+export function leanings(tone: Tone, list: readonly Tone[]): Leaning[] {
+  const home = homeChord(list)
+  if (home.some((t) => t.label === tone.label)) return []
+  const ways = [...home, { ...home[0]!, semitones: 12 }].map((to) => ({ to, frets: to.semitones - tone.semitones }))
+  const closest = Math.min(...ways.map((w) => Math.abs(w.frets)))
+  return ways.filter((w) => Math.abs(w.frets) === closest)
+}
+
+export interface PhraseNote {
+  label: string
+  /** Half steps from the root, minus is below it. */
+  semitones: number
+}
+
+/** Reads a short melody like "5, 7, 1 3 1'". A comma means an octave lower, an apostrophe an octave higher. */
+export function phraseNotes(text: string): PhraseNote[] {
+  return text.split(' ').map((word) => {
+    const label = word.replace(/[,']/g, '')
+    const octave = word.endsWith(',') ? -12 : word.endsWith("'") ? 12 : 0
+    return { label, semitones: tones(label)[0]!.semitones + octave }
+  })
+}
+
+/** Finds a place for a melody around a root on the A string, without moving the hand. */
+export function phrasePositions(root: number, semitones: readonly number[]): FretPosition[] {
+  const aString = STANDARD_TUNING[1]!
+  const low = pitchClass(root - aString.open)
+  const rootFret = low < 2 ? low + 12 : low
+  return semitones.map((s) => {
+    const midi = aString.open + rootFret + s
+    const reachable = STANDARD_TUNING.map((string) => ({ string: string.index, fret: midi - string.open }))
+    return reachable.reduce((best, p) => (Math.abs(p.fret - rootFret) < Math.abs(best.fret - rootFret) ? p : best))
+  })
+}
+
+/** The low string on which a scale can be played upwards from its root, starting as near the nut as possible. */
+export function oneStringStart(root: number): FretPosition {
+  const [e, a] = [0, 1].map((string) => ({ string, fret: pitchClass(root - STANDARD_TUNING[string]!.open) }))
+  return e!.fret <= a!.fret ? e! : a!
+}

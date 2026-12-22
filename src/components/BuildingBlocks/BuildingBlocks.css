@@ -68,11 +68,11 @@
 /* Eight notes have to fit on one laptop-wide line. */
 .blocks--scale .blocks__tone,
 .blocks--scale .blocks__circle {
-  width: 66px;
+  width: 62px;
 }
 
 .blocks--scale .blocks__circle {
-  height: 66px;
+  height: 62px;
 }
 
 .blocks--scale .blocks__circle b {
@@ -80,6 +80,7 @@
 }
 
 .blocks--scale .blocks__gap {
-  width: 86px;
-  height: 66px;
+  width: 78px;
+  white-space: nowrap;
+  height: 62px;
 }

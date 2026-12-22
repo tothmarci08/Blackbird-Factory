@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
 import { pluck } from '../sound/synth'
 import { SETTINGS_STORAGE_KEY, parseSettings, type Settings } from './settings'
 
@@ -27,6 +27,12 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       // Private browsing or full storage: settings just won't persist.
     }
   }, [settings])
+
+  // tokens.css picks the colours from this. Without it, they follow the computer.
+  useLayoutEffect(() => {
+    if (settings.theme === 'system') delete document.documentElement.dataset.theme
+    else document.documentElement.dataset.theme = settings.theme
+  }, [settings.theme])
 
   const update = useCallback((patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch })), [])
   const value = useMemo(() => ({ settings, update }), [settings, update])

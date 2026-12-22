@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { Segmented } from './components/Segmented/Segmented'
+import { ThemeSwitch } from './components/ThemeSwitch/ThemeSwitch'
 import { ExploreProvider, useExplore } from './explore/ExploreContext'
 import type { Page } from './explore/selection'
 import { ChordsPage } from './pages/chords/ChordsPage'
@@ -64,6 +65,7 @@ function Shell() {
           <button type="button" className="sound-switch" aria-pressed={settings.sound} onClick={() => update({ sound: !settings.sound })}>
             Sound {settings.sound ? 'on' : 'off'}
           </button>
+          <ThemeSwitch />
         </div>
       </header>
       <main>

@@ -1,6 +1,7 @@
 .interval-card {
-  border-top: 1px solid var(--line);
-  padding-top: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 20px 22px 22px;
 }
 
 .interval-card h4 {

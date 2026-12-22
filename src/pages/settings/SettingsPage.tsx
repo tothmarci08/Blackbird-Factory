@@ -21,6 +21,18 @@ export function SettingsPage() {
           ]}
         />
       </Row>
+      <Row title="Day or night" text="Light or dark background. The small switch at the top does the same. Automatic follows your computer.">
+        <Segmented
+          label="Day or night"
+          value={settings.theme}
+          onChange={(theme) => update({ theme })}
+          options={[
+            { value: 'system', label: 'Automatic' },
+            { value: 'light', label: 'Day' },
+            { value: 'dark', label: 'Night' },
+          ]}
+        />
+      </Row>
       <Row title="Dots on the neck" text="Note names tell you what you're playing. Intervals tell you what each note does, counted from the root.">
         <Segmented
           label="Dots on the neck"

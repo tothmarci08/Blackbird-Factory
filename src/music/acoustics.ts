@@ -52,10 +52,31 @@ export function hertzText(hz: number): string {
 /** How many waves of the lower note are drawn in a wave picture. */
 export const WAVES_SHOWN = 12
 
-/** Where in the picture both waves start together again, counted in waves of the lower note. */
-export function meetingPoints(semitones: number): number[] {
-  const { lower } = ratioOf(semitones)
+/**
+ * Where in the picture all waves start together again, counted in waves of the lowest note.
+ * Takes the half steps of each note above the lowest one.
+ */
+export function meetingPoints(...semitones: number[]): number[] {
+  // Each note is back in step after its own number of swings. All of them are at the first shared multiple.
+  const lower = semitones.map((s) => ratioOf(s).lower).reduce(leastCommonMultiple, 1)
   return Array.from({ length: Math.floor(WAVES_SHOWN / lower) }, (_, i) => (i + 1) * lower)
+}
+
+function leastCommonMultiple(a: number, b: number): number {
+  let n = Math.max(a, b)
+  while (n % a || n % b) n++
+  return n
+}
+
+/** How many overtones of each note are compared. Higher ones are too quiet to matter much. */
+export const OVERTONES_COMPARED = 8
+
+/** Overtones that two notes share, as multiples of each: a 5th shares the low note's 3rd with the high note's 2nd. */
+export function overtoneMatches(semitones: number): { low: number; high: number }[] {
+  const { upper, lower } = ratioOf(semitones)
+  const matches: { low: number; high: number }[] = []
+  for (let i = 1; Math.max(upper, lower) * i <= OVERTONES_COMPARED; i++) matches.push({ low: upper * i, high: lower * i })
+  return matches
 }
 
 export interface Overtone {
@@ -158,4 +179,19 @@ export function chordMove(from: readonly SpelledTone[], to: readonly SpelledTone
     kept: to.filter((t) => isIn(from, t)),
     moves: pairUp(from.filter((t) => !isIn(to, t)), to.filter((t) => !isIn(from, t)), from),
   }
+}
+
+export interface FifthsWalk {
+  /** Steps of a 5th from the root, minus is downwards. */
+  steps: number
+  /** Octaves the result has to move to land in the octave above the root, minus is down. */
+  octaves: number
+  hertz: number
+}
+
+/** Reaches a tone from the root using only pure 5ths (times or divided by 1.5) and octaves (times or divided by 2). */
+export function walkInFifths(root: number, label: string): FifthsWalk {
+  const steps = fifthsFromRoot(label)
+  const octaves = 0 - Math.floor(Math.log2(1.5 ** steps))
+  return { steps, octaves, hertz: toneHertz(root, 0) * 1.5 ** steps * 2 ** octaves }
 }
