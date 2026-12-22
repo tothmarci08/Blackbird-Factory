@@ -51,6 +51,11 @@ export function toneName(label: string): string {
   return SPECIAL_NAMES[label] ?? INTERVALS[pitchClass(labelSemitones(label))]!.name
 }
 
+/** Labels the app can explain on their own: every interval, plus its other names such as #4 and bb7. */
+export function isIntervalLabel(label: string): boolean {
+  return label !== '1' && (Object.hasOwn(SPECIAL_NAMES, label) || INTERVALS.some((i) => i.short === label))
+}
+
 const COLOR_BY_DEGREE: readonly IntervalColor[] = ['root', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh']
 
 /** Colour family of a tone. Follows the step it stands for, with altered 4ths and 5ths in purple. */
