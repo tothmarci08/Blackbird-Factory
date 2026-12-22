@@ -5,7 +5,7 @@ export interface Progression {
   name: string
   mode: KeyMode
   numerals: readonly string[]
-  /** Why it works, in terms of home, away and pull. */
+  /** Why it works as a whole. The page adds what each single change does. */
   why: string
 }
 

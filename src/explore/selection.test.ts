@@ -8,8 +8,8 @@ describe('selection in the address', () => {
     })
   })
   it('survives a round trip on every page', () => {
-    for (const page of ['neck', 'chords', 'scales', 'circle'] as const) {
-      const s = { page, root: 6, chord: 'maj', scale: 'major', mode: 'major' } as const
+    for (const page of ['neck', 'intervals', 'chords', 'scales', 'circle'] as const) {
+      const s = { page, root: 6, chord: 'maj', scale: 'major', mode: 'major', interval: page === 'intervals' ? '#4' : '5' } as const
       expect(parseHash(formatHash(s), DEFAULT_SELECTION)).toEqual(s)
     }
   })

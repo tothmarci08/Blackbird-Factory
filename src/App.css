@@ -22,7 +22,7 @@
   display: grid;
   align-items: center;
   min-height: 58px;
-  padding: 3px 13px 0;
+  padding: 3px 11px 0;
   border-bottom: 3px solid transparent;
   color: var(--mute);
   font-weight: 600;

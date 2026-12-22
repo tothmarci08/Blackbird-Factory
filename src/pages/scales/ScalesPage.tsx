@@ -2,19 +2,21 @@ import { useState } from 'react'
 import { BoardBand } from '../../components/BoardBand/BoardBand'
 import { BuildingBlocks } from '../../components/BuildingBlocks/BuildingBlocks'
 import { Choices } from '../../components/Choices/Choices'
+import { FifthsChain } from '../../components/FifthsChain/FifthsChain'
 import { NoteRuler } from '../../components/NoteRuler/NoteRuler'
 import { RootPicker } from '../../components/RootPicker/RootPicker'
 import { Segmented } from '../../components/Segmented/Segmented'
 import { useExplore } from '../../explore/ExploreContext'
 import {
   SCALES, STANDARD_TUNING, diatonicChords, midiAt, pitchClass, pitchClassAt, rootNameFor, scalePositionKeys, scalePositions,
-  scaleSteps, scaleType, scaleWords, spell, type FretPosition, type ScaleGroup, type ScaleId,
+  hertzText, isUnbrokenChain, ratioOf, scaleSteps, toneColorVar, toneHertz, toneName, scaleType, scaleWords, spell, type FretPosition, type ScaleGroup, type ScaleId,
 } from '../../music'
 import { usePlayNotes, useSettings, useSound } from '../../settings/SettingsContext'
+import { fillText } from '../shared/fillText'
 import { keepInView } from '../shared/keepInView'
 import { changeSentence, listWords } from '../shared/sentences'
 import { chordInScaleMarks, describeNote, toneMarks } from '../shared/toneMarks'
-import { SCALE_COPY } from './scaleCopy'
+import { DEGREE_ROLES, SCALE_COPY } from './scaleCopy'
 
 const GROUPS: { id: ScaleGroup; label: string }[] = [
   { id: 'start', label: 'Start here' },
@@ -69,8 +71,8 @@ function ScaleView() {
     type.modeOffset ? { scale: 'major' as const, up: pitchClass(-type.modeOffset) } : RELATIVES[type.id]
   const relativeRoot = relative && pitchClass(root + relative.up)
   const relativeType = relative && scaleType(relative.scale)
-  const relativeName =
-    relativeType && `${rootNameFor(relativeRoot!, relativeType.tones, settings.accidental)} ${scaleWords(relativeType)}`
+  const relativeRootName = relativeType && rootNameFor(relativeRoot!, relativeType.tones, settings.accidental)
+  const relativeName = relativeType && `${relativeRootName} ${scaleWords(relativeType)}`
 
   function onPositionClick(pos: FretPosition) {
     setClicked(pos)
@@ -153,7 +155,7 @@ function ScaleView() {
       <div className="wrap page-body">
         <section className="page-body__wide">
           <h3>What it's made of</h3>
-          <BuildingBlocks tones={tones} kind="scale" />
+          <BuildingBlocks tones={tones} kind="scale" root={root} />
           {settings.sound && (
             <p style={{ marginTop: 16 }}>
               <button type="button" className="btn" onClick={playScale}>
@@ -163,18 +165,52 @@ function ScaleView() {
           )}
         </section>
 
-        <section className="page-body__wide">
-          <h3>The step pattern</h3>
+        <section>
+          <h3>1. What a scale is</h3>
           <p>
-            From {rootName}, go up <b>{steps.join(' · ')}</b> frets and you're back on {rootName}, 12 frets higher. This
-            pattern is the scale. Start it on another note and you have the same scale in another key.
+            Between {rootName} and the next {rootName} there are 12 notes. A scale is a choice of {tones.length} of them. Why not
+            use all 12? Because then every step is 1 fret, nothing stands out, and your ear can't tell where home is.
           </p>
-          <NoteRuler tones={tones} />
+          <p>
+            By leaving notes out, some steps get bigger than others. That uneven pattern works like a map: you can hear where you
+            are and which way home is. Songs pick one scale and mostly stay in it, so all the notes and chords sound like they
+            belong together.
+          </p>
         </section>
 
         <section>
-          <h3>Why it sounds that way</h3>
-          <p>{copy.why}</p>
+          <h3>2. The step pattern</h3>
+          <p>
+            From {rootName}, go up <b>{steps.join(' · ')}</b> frets and you're back on {rootName}, 12 frets higher and twice as
+            fast ({hertzText(toneHertz(root, 0))} to {hertzText(toneHertz(root, 12))}).
+          </p>
+          <p>
+            The pattern is the scale. Start the same steps on another note and all the distances stay the same, so it sounds the
+            same, only higher or lower. That is why there is one {type.name.toLowerCase()} pattern to learn, not twelve.
+          </p>
+        </section>
+
+        <section className="page-body__wide">
+          <NoteRuler tones={tones} />
+        </section>
+
+        <section className="page-body__wide">
+          <h3>3. Why exactly these notes</h3>
+          <p>
+            Two notes blend best when their speeds form a simple ratio. After the octave (2 : 1) the simplest is the{' '}
+            <a href={hrefTo({ page: 'intervals', interval: '5' })}>5th</a>, 3 : 2. Below, all 12 notes stand in a row of 5ths. Each step to the right
+            goes up a 5th, 7 frets. The coloured ones are in {title}.
+          </p>
+          <FifthsChain tones={tones} />
+          <p className="mute">
+            {isUnbrokenChain(type.tones)
+              ? `They all sit side by side. So each note is a close relative of the ones next to it, and that is why they fit together.`
+              : `They don't all sit side by side. The note on its own is the one that gives this scale its special tension.`}{' '}
+            Notes to the right of the root sound brighter, notes to the left darker.
+          </p>
+          {copy.why.map((text) => (
+            <p key={text}>{fillText(text, rootName, root)}</p>
+          ))}
           {parent && (
             <p>
               <b>
@@ -189,18 +225,57 @@ function ScaleView() {
           )}
         </section>
 
+        <section className="page-body__wide">
+          <h3>4. What each note does</h3>
+          <p>
+            Every note has its own relationship with {rootName}, and you can feel it when a {rootName} rings underneath. Some notes
+            are places to rest, others want to move. A melody is a walk between the two.
+          </p>
+          <ul className="roles roles--columns">
+            {tones.map((t) => (
+              <li key={t.label}>
+                <span className="roles__dot" style={{ background: toneColorVar(t.label) }}>
+                  {t.name}
+                </span>
+                <span>
+                  <b>
+                    {t.label === '1' ? (
+                      'Root'
+                    ) : (
+                      <a href={hrefTo({ page: 'intervals', interval: t.label })}>{toneName(t.label)}</a>
+                    )}
+                  </b>{' '}
+                  <span className="mute">
+                    {hertzText(toneHertz(root, t.semitones))}
+                    {t.semitones > 0 && t.semitones !== 6 && `, about ${ratioOf(t.semitones).upper}/${ratioOf(t.semitones).lower} of ${rootName}`}
+                  </span>
+                  <br />
+                  {DEGREE_ROLES[t.label]}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section>
           {relative ? (
             <>
-              <h3>Same notes, different home</h3>
+              <h3>5. Same notes, different home</h3>
               <p>
                 {title} has exactly the same notes as{' '}
                 <a href={hrefTo({ scale: relative.scale, root: relativeRoot })}>{relativeName}</a>. What differs is the note
-                that feels like home. Start and end your phrases on {rootName}, and your ear will hear {title}.
+                that feels like home.
+              </p>
+              <p>
+                How can the same notes sound different? Your ear measures everything from the home note. From {rootName} the
+                distances are {listWords(tones.slice(1).map((t) => t.label))}. From{' '}
+                {relativeRootName} they are {listWords(relativeType!.tones.slice(1).map((t) => t.label))}. Different
+                distances, different ratios, different mood. To make {rootName} home, start and end your phrases on it, and play
+                over a {rootName} chord or a low {rootName}.
               </p>
             </>
           ) : (
-            <h3>When to use it</h3>
+            <h3>5. When to use it</h3>
           )}
           <p>
             {relative && <b>When to use it: </b>}
@@ -209,12 +284,18 @@ function ScaleView() {
         </section>
 
         <section className="page-body__wide">
-          <h3>Chords in this scale</h3>
+          <h3>6. Chords in this scale</h3>
           {chords.length > 0 ? (
             <>
               <p>
                 Start on any note of the scale, skip one, take one, skip one, take one. That gives a chord made only of
                 scale notes, so all of these sound at home together. Pick one to see it on the neck.
+              </p>
+              <p>
+                Why skip? Neighbours in a scale are mostly 1 or 2 frets apart, and those rub. Every other note is 3 or 4 frets apart, a{' '}
+                <a href={hrefTo({ page: 'intervals', interval: 'b3' })}>minor</a> or{' '}
+                <a href={hrefTo({ page: 'intervals', interval: '3' })}>major 3rd</a>, and those blend. Because the steps are
+                uneven, some chords come out major, some minor and some diminished. You don't choose that, the scale does.
               </p>
               <p>
                 <Segmented

@@ -24,3 +24,15 @@
   font-weight: 700;
   font-size: 17px;
 }
+
+.ruler__cell small {
+  display: block;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+@media (max-width: 600px) {
+  .ruler__cell small {
+    font-size: 10px;
+  }
+}

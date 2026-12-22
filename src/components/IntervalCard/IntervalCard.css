@@ -1,0 +1,38 @@
+.interval-card {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+
+.interval-card h4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font: 700 20px var(--font-display);
+}
+
+.interval-card h4 small {
+  color: var(--mute);
+  font: 600 16px var(--font-body);
+}
+
+.interval-card h4 > span[aria-hidden] {
+  color: var(--mute);
+  font: 400 16px var(--font-body);
+}
+
+.interval-card__dot {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 17px;
+}
+
+.interval-card p + .waves,
+.waves + p {
+  margin-top: 14px;
+}

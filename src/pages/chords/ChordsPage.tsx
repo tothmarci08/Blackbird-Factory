@@ -3,14 +3,16 @@ import { BoardBand } from '../../components/BoardBand/BoardBand'
 import { BuildingBlocks } from '../../components/BuildingBlocks/BuildingBlocks'
 import { ChordDiagram } from '../../components/ChordDiagram/ChordDiagram'
 import { Choices } from '../../components/Choices/Choices'
+import { IntervalCard } from '../../components/IntervalCard/IntervalCard'
 import { NoteRuler } from '../../components/NoteRuler/NoteRuler'
 import { RootPicker } from '../../components/RootPicker/RootPicker'
 import { useExplore } from '../../explore/ExploreContext'
 import {
   CHORDS, chordType, findVoicings, fretCount, gapName, keysWithChord, lowestFret, midiAt, pitchClassAt, rootNameFor, spell,
-  toneColorVar, toneName, voicingKeys, voicingPositions, voicingText, type ChordGroup, type FretPosition,
+  plainLabel, rootMidi, toneColorVar, toneHertz, toneName, voicingKeys, voicingPositions, voicingText, type ChordGroup, type FretPosition, type SpelledTone,
 } from '../../music'
 import { usePlayNotes, useSettings, useSound } from '../../settings/SettingsContext'
+import { fillText } from '../shared/fillText'
 import { keepInView } from '../shared/keepInView'
 import { changeSentence, listWords } from '../shared/sentences'
 import { describeNote, toneMarks } from '../shared/toneMarks'
@@ -99,7 +101,11 @@ function ChordView() {
       <div className="wrap page-body">
         <section className="page-body__wide">
           <h3>What it's made of</h3>
-          <BuildingBlocks tones={tones} kind="chord" />
+          <BuildingBlocks tones={tones} kind="chord" root={selection.root} />
+          <p className="mute" style={{ marginTop: 14 }}>
+            Hz (hertz) is how many times per second the string swings. More swings sound higher. New to this? Start with{' '}
+            <a href={hrefTo({ page: 'intervals' })}>why notes fit together</a>.
+          </p>
         </section>
 
         <section className="page-body__wide">
@@ -120,25 +126,11 @@ function ChordView() {
           <p className="mute">The numbers count frets up from {rootName}. On one string, you could play it exactly like this.</p>
         </section>
 
-        <section>
-          <h3>What each note does</h3>
-          <ul className="roles">
-            {tones.map((t) => (
-              <li key={t.label}>
-                <span className="roles__dot" style={{ background: toneColorVar(t.label) }}>
-                  {t.name}
-                </span>
-                <span>
-                  <b>{t.label === '1' ? 'Root' : `The ${t.label}`}.</b> {TONE_ROLES[t.label]}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section>
-          <h3>Why it sounds that way</h3>
-          <p>{copy.why}</p>
+        <section className="page-body__wide">
+          <h3>Why these notes together</h3>
+          {copy.why.map((text) => (
+            <p key={text}>{fillText(text, rootName, selection.root)}</p>
+          ))}
           {parent && (
             <p>
               <b>
@@ -147,6 +139,44 @@ function ChordView() {
               {changeSentence(parent.tones, tones)}
             </p>
           )}
+        </section>
+
+        <section className="page-body__wide">
+          <h3>Every distance in this chord, explained</h3>
+          <p>
+            A chord is only as calm or tense as the distances inside it. First each note measured from the root {rootName}, then
+            the gaps between neighbours.
+          </p>
+          <div className="interval-grid">
+            {tones.slice(1).map((t) => (
+              <IntervalCard
+                key={t.label}
+                lowName={rootName}
+                lowMidi={rootMidi(selection.root)}
+                lowHertz={toneHertz(selection.root, 0)}
+                label={t.label}
+                lowColor={toneColorVar('1')}
+                highColor={toneColorVar(t.label)}
+                role={
+                  <>
+                    <b>Its job here.</b> {TONE_ROLES[t.label]}
+                  </>
+                }
+              />
+            ))}
+            {otherGaps(tones).map(({ low, high, label }) => (
+              <IntervalCard
+                key={`${low.label}-${high.label}`}
+                lowName={low.name}
+                lowMidi={rootMidi(selection.root) + low.semitones}
+                lowHertz={toneHertz(selection.root, low.semitones)}
+                label={label}
+                lowColor={toneColorVar(low.label)}
+                highColor={toneColorVar(high.label)}
+                role={`This is the gap between the ${low.label} and the ${high.label} of the chord.`}
+              />
+            ))}
+          </div>
         </section>
 
         <section className="page-body__wide">
@@ -212,4 +242,16 @@ function ChordView() {
       </div>
     </article>
   )
+}
+
+/** Gaps between neighbouring notes that aren't already explained as a distance from the root. */
+function otherGaps(tones: readonly SpelledTone[]): { low: SpelledTone; high: SpelledTone; label: string }[] {
+  const seen = new Set(tones.map((t) => t.semitones))
+  return tones.slice(1).flatMap((high, i) => {
+    const low = tones[i]!
+    const gap = high.semitones - low.semitones
+    if (seen.has(gap)) return []
+    seen.add(gap)
+    return [{ low, high, label: plainLabel(gap) }]
+  })
 }

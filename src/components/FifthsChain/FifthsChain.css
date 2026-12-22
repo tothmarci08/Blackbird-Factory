@@ -1,0 +1,57 @@
+.chain {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: 4px;
+  max-width: 900px;
+  margin-block: 4px 12px;
+}
+
+.chain__cell {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  height: 58px;
+  border-radius: 8px;
+  background: var(--chip);
+  color: var(--mute);
+  line-height: 1.2;
+}
+
+.chain__cell small {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.chain__cell.is-on {
+  color: #fff;
+}
+
+.chain__cell.is-kept {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.chain__cell.is-gone {
+  outline: 2px dashed var(--mute);
+  outline-offset: -2px;
+  color: var(--ink);
+}
+
+.chain__cell.is-new {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+@media (max-width: 600px) {
+  .chain {
+    gap: 2px;
+  }
+
+  .chain__cell {
+    font-size: 13px;
+  }
+
+  .chain__cell small {
+    font-size: 11px;
+  }
+}

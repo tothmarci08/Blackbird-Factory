@@ -4,6 +4,7 @@ import { ExploreProvider, useExplore } from './explore/ExploreContext'
 import type { Page } from './explore/selection'
 import { ChordsPage } from './pages/chords/ChordsPage'
 import { CirclePage } from './pages/circle/CirclePage'
+import { IntervalsPage } from './pages/intervals/IntervalsPage'
 import { NeckPage } from './pages/neck/NeckPage'
 import { ScalesPage } from './pages/scales/ScalesPage'
 import { SettingsPage } from './pages/settings/SettingsPage'
@@ -13,6 +14,7 @@ import './App.css'
 
 const PAGES: Record<Page, { title: string; Component: () => React.JSX.Element }> = {
   neck: { title: 'Neck', Component: NeckPage },
+  intervals: { title: 'Intervals', Component: IntervalsPage },
   chords: { title: 'Chords', Component: ChordsPage },
   scales: { title: 'Scales', Component: ScalesPage },
   circle: { title: 'Circle of fifths', Component: CirclePage },

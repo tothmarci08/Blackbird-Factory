@@ -1,8 +1,14 @@
 import { noteName, pitchClass, toneColorVar, type SpelledTone } from '../../music'
 import './NoteRuler.css'
 
+interface NoteRulerProps {
+  tones: readonly SpelledTone[]
+  /** Adds the speed of every note under its fret number. */
+  hertzOf?: (semitones: number) => number
+}
+
 /** Every note from the root upwards, one cell per fret, with the chosen ones coloured in. */
-export function NoteRuler({ tones }: { tones: readonly SpelledTone[] }) {
+export function NoteRuler({ tones, hertzOf }: NoteRulerProps) {
   const root = tones[0]!
   const last = Math.max(12, tones[tones.length - 1]!.semitones)
   const accidental = tones.some((t) => t.name.slice(1).includes('b')) ? 'flat' : 'sharp'
@@ -19,6 +25,7 @@ export function NoteRuler({ tones }: { tones: readonly SpelledTone[] }) {
               {tone?.name ?? noteName(pitchClass(root.pc + i), accidental)}
             </div>
             <span>{i}</span>
+            {hertzOf && <small>{Math.round(hertzOf(i))} Hz</small>}
           </div>
         )
       })}

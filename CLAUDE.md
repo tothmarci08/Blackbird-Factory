@@ -24,7 +24,7 @@ The full plan lives in the "Guitarmaxx plan" doc in the Claude project. Its esse
 ## Design principles
 
 1. **Guitar first.** Every topic ends with tasks done on the guitar, not on the screen.
-2. **Understand the why.** Never just "this is the shape": say which notes it's made of, why, and what that does to the sound.
+2. **Understand the why**, down to the physics. Never just "this is the shape": say which notes it's made of, why, and what that does to the sound.
 3. **Visual first, then words**, in plain language.
 4. **Each topic builds on the last.** Explain new ideas with ones already covered (chords as stacked intervals, keys as chords built from a scale).
 5. **Readable from a metre away.** Big fretboard, big labels (body text 17px, fretboard labels 15px or more).
@@ -83,16 +83,18 @@ The owner reviews each milestone before the next one starts. Lesson text is revi
 ```
 src/
   music/            pure music logic (+ *.test.ts): notes, intervals, tuning, tones (chord and scale notes),
-                    spelling (Eb or D#), chords, voicings (playable shapes), scales, keys
+                    spelling (Eb or D#), acoustics (hertz, ratios, overtones, 5ths), chords, voicings (playable shapes), scales, keys
   components/
     Fretboard/      the neck as SVG; geometry.ts holds the tested layout maths
     BoardBand/      the full-width neck with its caption, used by every Explore page
     BuildingBlocks/ notes as circles with the gaps between them
+    IntervalCard/   one interval explained: its name, hertz, waves, and why it sounds that way
+    WavePair/ FifthsChain/ OvertoneRow/
     NoteRuler/ ChordDiagram/ CircleOfFifths/ RootPicker/ Choices/ Segmented/
   explore/          the chosen page, root, chord, scale and key, kept in the address (#/chords?root=C&type=min)
   settings/         Settings type, localStorage parsing, React context, useSound(), usePlayNotes()
   sound/            plucked-string synth
-  pages/            neck, chords, scales, circle, settings. Texts sit in chordCopy.ts, scaleCopy.ts, progressions.ts
+  pages/            neck, intervals, chords, scales, circle, settings. Texts sit in chordCopy.ts, scaleCopy.ts, progressions.ts
   pages/shared/     dots for chords and scales, generated sentences, shared page layout CSS
   styles/           tokens.css (all colours) and global.css
 ```
@@ -106,6 +108,10 @@ src/
   The sharps/flats setting only decides ties and the Neck page.
 - Link to a chord, scale or key with `hrefTo()` from `useExplore()`.
 - Play sounds through `useSound()` or `usePlayNotes()`, which respect the sound setting. Never call the synth directly from a page.
+- **Explain, don't just describe.** Never only say a sound is "dark" or "tense". Say why: use hertz, simple ratios (3 : 2), how
+  often waves meet, and how far each note is from a calm one. Never drop a term like "minor 3rd" without explaining or linking it.
+- Write explanations with `{b3}` or `{b3:hz}` placeholders and `fillText()`, so they name the real notes on screen.
+- Physics claims must be true. Say so when a feeling is partly habit, and when frets only come close to a ratio.
 - Keep text plain and friendly, in short sentences. Avoid jargon until it has been introduced.
 - Work in small commits on a feature branch, and open a pull request for the owner to try before merging.
 

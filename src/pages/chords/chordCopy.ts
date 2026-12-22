@@ -3,8 +3,8 @@ import type { ChordId } from '../../music'
 interface ChordCopy {
   /** The idea in one sentence. */
   idea: string
-  /** Why it sounds the way it does. */
-  why: string
+  /** Why it sounds the way it does, one paragraph each. {b3} stands for the note name, see fillText(). */
+  why: readonly string[]
   /** How songs use it. */
   where: string
 }
@@ -12,82 +12,133 @@ interface ChordCopy {
 export const CHORD_COPY: Record<ChordId, ChordCopy> = {
   maj: {
     idea: 'Three notes that fit together so well they sound like one bright, settled sound.',
-    why: 'The 5th blends almost completely with the root, which makes the chord solid. The major 3rd sits on the wide side of the gap between them, and we hear that as bright. Nothing in the chord rubs, so it feels finished.',
+    why: [
+      'Pluck one {1} string and it doesn’t only swing at {1:hz}. It also swings in halves, thirds, quarters and so on, which adds quiet, higher notes. The one 3 times as fast is a {5}. The one 5 times as fast is a {3}. So {1} major plays out loud what a single {1} string already contains. That is the main reason it sounds like one thing and not three.',
+      'You can see it in the speeds too. They fit the pattern 4 : 5 : 6. While {1} swings 4 times, {3} swings 5 times and {5} swings 6 times, and then all three start together again. That is about as short as a pattern of three notes gets, and your ear hears it as calm. So this is a chord where music can stop.',
+    ],
     where: 'Everywhere. In a major key, the home chord and its two closest partners are all major chords.',
   },
   min: {
     idea: 'A major chord with its middle note lowered by one fret.',
-    why: 'The root and 5th are the same as in the major chord, so it is just as stable. Only the 3rd has moved closer to the root, and that single fret turns bright into dark. It is still a chord you can rest on.',
+    why: [
+      '{1} and {5} are the same as in {1} major, so the chord has the same solid frame, 3 : 2. Only the middle note moved, from {3} down to {b3}. That turns the stack around: major has the big gap (4 frets) at the bottom, minor has the small one (3 frets).',
+      'The speeds now fit 10 : 12 : 15. That still repeats, so the chord is stable, but the pattern is more than twice as long as major’s 4 : 5 : 6. Also, the {1} string still quietly contains a {3}, and that sits one fret from the {b3} you play. That faint rub gives the chord its shadow.',
+      'Is it sad by nature? Partly. The physics makes it less plain than major. Calling that “sad” is also a habit, because we have heard it used that way all our lives.',
+    ],
     where: 'As the home chord of songs in a minor key, and as the softer, sadder chords in between in a major key.',
   },
   dim: {
     idea: 'A minor chord whose 5th is lowered too, which takes away the part that made it stable.',
-    why: 'The lowered 5th is 6 frets from the root, exactly half an octave. That distance, the tritone, is the most restless one there is. Without a solid 5th, the chord sounds like it has to go somewhere.',
+    why: [
+      'Stack two minor 3rds, 3 + 3 frets, and you land on {b5}, 6 frets above {1}. A stable chord needs the {5} at 7 frets, where the speeds are 3 : 2. {b5} misses it by one fret, and 6 frets is the one distance that fits no simple ratio at all. The frame that holds a chord together is gone.',
+      'That is why it wants to move, and you can say exactly where. Play the major chord one fret higher: {1} moves up 1 fret to its root, and {b5} moves down 1 fret to its 3rd. Two notes, each one fret from a calm place, pulling in opposite directions.',
+    ],
     where: 'Mostly for a moment, on the way to another chord. It often leads to the chord one fret above its root.',
   },
   aug: {
     idea: 'A major chord with its 5th raised by one fret, so every gap is the same size.',
-    why: 'Each note is 4 frets from the next, all the way around the octave. With no odd gap out, your ear can’t tell which note is home, so the chord seems to float.',
+    why: [
+      'Stack two major 3rds, 4 + 4 frets, and you reach {#5}. From there it’s another 4 frets to the next {1}. All gaps are equal, so nothing in the chord tells your ear which note is the root. {1}, {3} and {#5} augmented are all the same three notes.',
+      'It also has no 3 : 2 in it, the ratio that anchors a chord to its root. Each 3rd is sweet by itself (about 5 : 4), but there’s no ground under them. That is why it seems to float.',
+      'The {#5} is one fret above where the {5} would be, so your ear expects it to keep climbing. Follow it up one more fret and you have a new, stable chord.',
+    ],
     where: 'As a step between two chords. Raise the 5th of a major chord, then raise it once more, and you glide to the next one.',
   },
   sus2: {
     idea: 'The 3rd is swapped for the 2nd, so the chord is neither major nor minor.',
-    why: 'The 3rd is the note that says bright or dark. Without it the mood stays open. The 2nd is right next to the root, which adds a gentle shimmer.',
+    why: [
+      'The speeds fit 8 : 9 : 12. There is a 5th from {1} to {5}, and another 5th from {5} up to the next {2}. So the chord is two of the cleanest intervals on top of each other. That is why it sounds open and clear.',
+      'What’s missing is a 3rd, the note that decides between bright and dark. {2} sits below where both 3rds would be ({b3} and {3}), and leaves the question open. Your ear waits for an answer, but not urgently.',
+    ],
     where: 'To make a plain major or minor chord more spacious, often moving back and forth between the two.',
   },
   sus4: {
     idea: 'The 3rd is swapped for the 4th, which wants to fall back down.',
-    why: 'The 4th is only one fret above the major 3rd, and your ear expects it to drop there. “Suspended” means just that: the 3rd is held up in the air, waiting.',
+    why: [
+      'The speeds fit 6 : 8 : 9. {1} to {5} is a 5th, and {4} up to the next {1} is a 5th as well. So all the parts are clean, but they disagree: {1} is the root of one 5th and the top of the other.',
+      'The tension has a clear way out. {4} is one fret above {3}, the note that already rings along inside the {1} string. Lower that one finger and everything falls into place as {1} major. “Suspended” means held up: the 3rd is hanging one fret too high.',
+    ],
     where: 'Right before the major chord on the same root. Play one, then the other, and you hear a small tension let go.',
   },
   p5: {
     idea: 'Only the root and the 5th. No 3rd, so no mood of its own.',
-    why: 'These two notes blend better than any others apart from the octave. With distortion, a 3rd can turn muddy, while root and 5th stay clear and heavy.',
+    why: [
+      'Just two notes, with speeds of 2 : 3. The waves meet at every second swing of {1}, the shortest pattern there is after the octave. They blend so well that you hear one big note more than two.',
+      'With no 3rd, it says nothing about bright or dark, so it fits over both major and minor. It is also why it works with distortion. Distortion adds extra notes at the sums and differences of the speeds. With 2 : 3, they all line up with one low {1}, so the sound only gets thicker. A 3rd on the frets is slightly off its ratio, and distortion turns that into a growl.',
+    ],
     where: 'In riffs and rhythm parts. The melody or bass usually tells you if the music is major or minor. The shape is easy to slide around.',
   },
   dom7: {
     idea: 'A major chord with one restless note on top. It wants to move.',
-    why: 'The 3rd and the b7 are 6 frets apart: the tritone again. That tension sits inside a chord that is otherwise solid, so it pulls clearly in one direction, to the chord 5 frets above its root.',
+    why: [
+      'The bottom three notes are a calm {1} major. Then comes {b7}. It is 6 frets above {3}, and 6 frets is the tritone, the distance that fits no simple ratio. So there’s a stable chord and a restless interval in one.',
+      'That tension points to one place: the chord 5 frets up, on {4}. {3} is one fret below {4}, so it moves up into the new root. {b7} is one fret above the new chord’s 3rd, so it moves down into that. Both restless notes solve themselves with a single fret. This is the strongest “now go home” in music.',
+      'In blues the chord doesn’t resolve at all. There the restlessness is the point.',
+    ],
     where: 'On the 5th step of a key, just before going home. In blues, every chord can be one, and the tension becomes the flavour.',
   },
   maj7: {
     idea: 'A major chord with the note one fret below the root added on top.',
-    why: 'The 7 almost touches the root, and that close rub sounds soft instead of harsh because the notes are spread out. The chord feels at rest, but a bit dreamy.',
+    why: [
+      'The speeds fit 8 : 10 : 12 : 15, longer than plain major but still a pattern. {7} is 11 frets above {1}, one short of the octave. Right next to each other those two notes would grind. This far apart, the rub becomes a glow.',
+      'What keeps it calm is that it holds two 5ths: {1} to {5}, and {3} to {7}. Both have the clean ratio 3 : 2. So the chord is two solid frames, slid into each other. It can rest, but it’s never quite as final as plain major.',
+    ],
     where: 'In place of a plain major chord when you want something warmer, on the 1st or 4th step of a major key.',
   },
   min7: {
     idea: 'A minor chord with a b7 on top, which softens it.',
-    why: 'The upper three notes form a major chord on the b3. So you hear a minor chord and a major chord at once, and the sadness gets a mellow edge.',
+    why: [
+      'Look at the notes in two groups. {1}, {b3} and {5} are {1} minor. {b3}, {5} and {b7} are {b3} major. You hear both at once, dark at the bottom and bright on top, and that takes the edge off the sadness.',
+      'It also holds two clean 5ths, {1} to {5} and {b3} to {b7}, and no tritone. So unlike a dominant 7th, nothing in it demands to go anywhere. That’s why you can stay on it for a long time.',
+    ],
     where: 'In place of a plain minor chord. On the 2nd step of a major key it is the usual way to set up the 5th.',
   },
   m7b5: {
     idea: 'A diminished chord with a b7 on top. Tense, but not as sharp.',
-    why: 'It has the unstable b5 of the diminished chord. The b7 is a normal minor 7th from the root, which rounds the sound off. That is why it is called half-diminished.',
+    why: [
+      '{1} to {b5} is a tritone, so the root has no solid 5th under it, just as in a diminished chord. But the top three notes, {b3}, {b5} and {b7}, are a plain {b3} minor chord, and they hold a clean 5th between {b3} and {b7}.',
+      'So it’s half tense, half stable. “Half-diminished” means exactly that: the 5th is diminished, the 7th is an ordinary minor 7th. It sounds uneasy, but it can wait a moment before moving on.',
+    ],
     where: 'On the 2nd step of a minor key, leading to the 5th, and on the 7th step of a major key.',
   },
   dim7: {
     idea: 'Four notes, each 3 frets from the next. As tense as it gets.',
-    why: 'It holds two tritones at once. All the gaps are equal, so any of its notes could be the root. Move the whole shape up 3 frets and you have the same four notes.',
+    why: [
+      'Four notes, every gap 3 frets, and 4 × 3 = 12 brings you back to the start. Like the augmented chord it is perfectly even, so your ear finds no root.',
+      'It also holds two tritones, {1} to {b5} and {b3} to {bb7}. Neither fits a simple ratio, and there’s no 5th to calm things down. Because every note can act as the root, the chord can lead to several different homes. That makes it useful for surprise turns.',
+    ],
     where: 'As a short, dramatic link between two chords, often one fret below the chord it leads to.',
   },
   add9: {
     idea: 'A major chord with some sparkle: the 2nd note of the scale, an octave higher.',
-    why: 'The 9 is the same note as the 2, just higher. It has room there, so it adds colour and doesn’t get in the way of the 3rd. The chord still sounds bright and settled.',
+    why: [
+      '{9} may look like an outsider, but it’s closely related: go up a 5th from {1} to {5}, then another 5th, and you’re there. The speeds fit 4 : 5 : 6 : 9, so it slots into the simple pattern of the major chord.',
+      'It has to be up high. Next to {1} or {3} it would be only 2 frets away and rub a little. An octave up it has room, so it adds shine without unrest.',
+    ],
     where: 'In place of a plain major chord when it sounds too ordinary, often in fingerpicked or ringing open parts.',
   },
   six: {
     idea: 'A major chord with the 6th added, for a sweet and slightly old-fashioned sound.',
-    why: 'The 6 is two frets above the 5, so it sits close without clashing. The same four notes also make a minor 7th chord, 3 frets below the root. The bass note decides which one you hear.',
+    why: [
+      '{6} blends well with {1} (about 5 : 3), so nothing here is tense. The speeds fit 12 : 15 : 18 : 20. The pattern is longer than plain major’s, so it’s calm with a bit more going on.',
+      'There’s a twist: {6}, {1}, {3} and {5} are also the notes of {6} minor 7th. The notes are the same, but the lowest note decides what your ear measures from. With {1} in the bass you hear something sweet, with {6} in the bass something mellow.',
+    ],
     where: 'As a resting chord with more character than plain major, or moving between 5, 6 and b7 in a boogie rhythm.',
   },
   m6: {
     idea: 'A minor chord with a bright note on top. Dark, but elegant.',
-    why: 'The b3 and the 6 are a tritone apart, so there is some tension inside a chord that otherwise rests. The major 6th also stands out because natural minor has a b6.',
+    why: [
+      '{1}, {b3} and {5} are a stable minor chord. But {b3} to {6} is 6 frets, the tritone. So a resting chord has a restless interval inside, and that gives it its mystery.',
+      'The same four notes make {6} half-diminished. Again, the bass decides: with {1} at the bottom, the clean 5th {1} to {5} keeps it grounded.',
+    ],
     where: 'As a mysterious home chord in a minor key, or as one step in a line that moves down through a minor chord.',
   },
   dom9: {
     idea: 'A dominant 7th with a 9 on top. The same pull, but smoother.',
-    why: 'The tritone between the 3 and the b7 still pulls. The 9 adds a richer layer over it, so the chord sounds full and rounded instead of pushy.',
+    why: [
+      'Underneath it is a dominant 7th, with the tritone between {3} and {b7} that wants to go home. {9} adds a 5th on top of the {5}, so the upper three notes {5}, {b7} and {9} form a complete {5} minor chord.',
+      'So you hear a major chord with a minor chord on its shoulders. The pull is still there, but there are more smooth intervals around it, and it sounds round instead of sharp.',
+    ],
     where: 'Anywhere a 7 chord works, especially in short, rhythmic strums.',
   },
 }

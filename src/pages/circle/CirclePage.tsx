@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react'
 import { BoardBand } from '../../components/BoardBand/BoardBand'
 import { Choices } from '../../components/Choices/Choices'
 import { CircleOfFifths } from '../../components/CircleOfFifths/CircleOfFifths'
+import { FifthsChain } from '../../components/FifthsChain/FifthsChain'
 import { Segmented } from '../../components/Segmented/Segmented'
 import { useExplore } from '../../explore/ExploreContext'
 import {
-  CIRCLE, chordFromNumeral, circleIndex, diatonicChords, findVoicings, keyOf, midiAt, newNotes, pitchClassAt, relativeKey, scaleType, scaleWords,
-  voicingKeys, voicingPositions, voicingText, type ChordType, type FretPosition, type SpelledTone,
+  CIRCLE, chordFromNumeral, chordMove, circleIndex, diatonicChords, findVoicings, fretCount, hertzText, keyOf, midiAt, newNotes, pitchClassAt, relativeKey, scaleType, spell, toneHertz, tones,
+  voicingKeys, voicingPositions, voicingText, type ChordType, type FretPosition, type ProgressionChord, type SpelledTone,
 } from '../../music'
 import { usePlayNotes, useSettings, useSound } from '../../settings/SettingsContext'
 import { listWords } from '../shared/sentences'
@@ -93,8 +94,15 @@ function KeyView() {
     return keyOf(mode === 'major' ? major : major + 9, mode, settings.accidental)
   }
   const next = neighbour(1)
-  const previous = neighbour(-1)
   const change = newNotes(key.scale, next.scale)
+
+  const home = key.scale[0]!.name
+  /** The chord with the strongest pull: the major V, which minor keys borrow from harmonic minor. */
+  const pull = chordFromNumeral('V', key)
+  const diminished = chords.find((c) => c.type?.id === 'dim')!
+  const wedge = chords.filter((c) => c !== diminished).map((c) => c.symbol)
+  // Four steps of a 5th from the root, kept within one octave.
+  const fifthsWalk = spell(root, tones('1 5 2 6 3'), settings.accidental).map((t) => `${t.name} ${hertzText(toneHertz(root, t.semitones))}`)
 
   const caption = clicked
     ? describeNote(pitchClassAt(clicked), chord?.tones ?? key.scale, chord?.symbol ?? key.name)
@@ -199,54 +207,151 @@ function KeyView() {
 
       <div className="wrap page-body">
         <section>
-          <h3>Why this progression works</h3>
+          <h3>1. What a key is</h3>
           <p>
-            <b>{progression.name}</b> ({[...new Set(steps.map((s) => s.symbol))].join(', ')}). {progression.why}
+            A song in {key.name} mostly uses seven notes, {listWords(key.scale.map((t) => t.name))}, and treats {home} as home.
+            Home is the note that feels finished: stop there and nobody expects more.
+          </p>
+          <p>
+            So a key is a <a href={hrefTo({ page: 'scales', scale: mode })}>scale</a> plus the chords you can build from it. There
+            are 12 notes to choose as home, and each can be major or minor. The circle shows all 24 keys at once.
           </p>
         </section>
 
         <section>
-          <h3>Home, away and pull</h3>
+          <h3>2. Why it goes in 5ths</h3>
           <p>
-            Chords in a key have jobs. The {chords[0]!.numeral} is <b>home</b>: music rests there. Some chords take you{' '}
-            <b>away</b>, and some <b>pull</b> you back.
+            A <a href={hrefTo({ page: 'intervals', interval: '5' })}>5th</a> is 7 frets up, about 1.5 times as fast. After the
+            octave it's the cleanest blend two notes can have. So the closest relative of any note is the one a 5th away. The
+            circle puts those relatives side by side:
           </p>
           <p>
-            {mode === 'major'
-              ? `The strongest pull is ${chords[4]!.symbol}, because it contains ${chords[4]!.tones[1]!.name}, the note one fret below ${key.scale[0]!.name}.`
-              : `In a minor key ${chords[4]!.symbol} pulls only a little. Players often change it to ${chordFromNumeral('V', key).symbol}, because its ${chordFromNumeral('V', key).tones[1]!.name} is one fret below ${key.scale[0]!.name}.`}
+            <b>{fifthsWalk.join(' → ')}</b>
+          </p>
+          <p>
+            Each is 1.5 times the one before. When it gets too high, we halve it, which is the same note an octave lower.
           </p>
         </section>
 
         <section>
-          <h3>How to read the circle</h3>
-          <ul className="facts">
-            <li>
-              Go <b>clockwise</b> and each key starts a 5th higher, which is 7 frets.
-            </li>
-            <li>
-              The <b>inner ring</b> holds minor keys. Each has the same notes as the major key outside it, but a different home.
-            </li>
-            <li>
-              Keys <b>next to each other</b> are closely related. Keys across from each other share the fewest notes.
-            </li>
+          <h3>3. Why it closes into a circle</h3>
+          <p>
+            Take 12 steps of a 5th and you have visited all 12 notes and are back where you started. In numbers: 1.5 multiplied by
+            itself 12 times is 129.7, and seven octaves are 128. That's almost the same, and frets spread the tiny difference so
+            you can't hear it. That is why it's a circle, not an endless line.
+          </p>
+        </section>
+
+        <section>
+          <h3>4. The inner ring</h3>
+          <p>
+            {key.name} and {relative.name} share all seven notes, so they share a slice of the circle. They are called{' '}
+            <b>relative</b> keys. The only difference is which note is home, and because your ear measures every note from home, one
+            sounds bright and the other dark.
+          </p>
+          <p>
+            To find the relative minor of a major key, go down 3 frets. To find the relative major of a minor key, go up 3.
+          </p>
+        </section>
+
+        <section className="page-body__wide">
+          <h3>5. Why neighbours differ by one note</h3>
+          <p>
+            Lay the notes out in a row of 5ths and the seven notes of {key.name} sit side by side. Now take one step clockwise, to{' '}
+            {next.name}. The whole group slides one place to the right:
+          </p>
+          <FifthsChain tones={key.scale} next={next.scale} />
+          <p>
+            {change.gone[0]!.name} drops off at one end, {change.fresh[0]!.name} joins at the other, and the other six stay. So
+            each step clockwise adds one sharp (or takes away one flat), and each step the other way does the opposite. That's why a
+            song can slip into a neighbouring key and you barely notice. Jump straight across the circle and only two notes are
+            shared, so it sounds like a different world.
+          </p>
+        </section>
+
+        <section className="page-body__wide">
+          <h3>6. The chords are right there on the circle</h3>
+          <p>
+            Look at the coloured slices. The selected key and its two neighbours, outer and inner ring, give you six chords:{' '}
+            {listWords(wedge)}. Those are the major and minor chords of {key.name}. The seventh, {diminished.symbol}, is{' '}
+            <a href={hrefTo({ page: 'chords', root: diminished.root, chord: 'dim' })}>diminished</a> and is used less.
+          </p>
+          <p>
+            Why those? They are what you get when you build a chord on each note of the scale without leaving it. Pick a different
+            key and you can read off its chords the same way. It works for every key, so there's nothing to memorise.
+          </p>
+        </section>
+
+        <section>
+          <h3>7. What the numerals mean</h3>
+          <p>
+            <b>{chords.map((c) => c.numeral).join('  ')}</b>
+          </p>
+          <p>
+            They count the steps of the scale: the chord on the 1st note, the 2nd, and so on. Capitals are major chords, small
+            letters minor, and ° is diminished.
+          </p>
+          <p>
+            Musicians use them because the feeling of a chord depends on its place in the key, not on its name. {chords[0]!.symbol}{' '}
+            is home here, but in another key it can be the chord that pulls away. Numerals let you move a song to any key.
+          </p>
+        </section>
+
+        <section>
+          <h3>8. Why chords pull you home</h3>
+          <p>
+            The {chords[0]!.numeral} chord, {chords[0]!.symbol}, is <b>home</b>. Chords that share notes with it feel close. Chords
+            with notes right next to its notes <b>pull</b>.
+          </p>
+          <p>
+            The strongest is {pull.symbol}{mode === 'minor' && ', with its 3rd raised by one fret from the scale'}. It contains{' '}
+            {pull.tones[1]!.name}, one fret below {home}. In hertz, that is {hertzText(toneHertz(root, -1))} against{' '}
+            {hertzText(toneHertz(root, 0))}: so close that your ear wants the gap closed. {pull.symbol} and {chords[0]!.symbol} also
+            share {pull.tones[0]!.name}, so the change feels connected.
+          </p>
+          <p>
+            Make it {pull.symbol}7 and it pulls harder, because {pull.symbol}7 holds a{' '}
+            <a href={hrefTo({ page: 'intervals', root: pull.tones[1]!.pc, interval: 'b5' })}>tritone</a>, the most restless distance
+            there is.
+            {mode === 'minor' &&
+              ` The ${chords[4]!.symbol} that belongs to the scale has ${chords[4]!.tones[1]!.name} instead, two frets below ${home}, so it leads home more gently.`}
+          </p>
+        </section>
+
+        <section className="page-body__wide">
+          <h3>9. The progression you picked: {progression.name}</h3>
+          <p>{progression.why}</p>
+          <p>Here is what happens to the notes at each change. Notes that stay glue two chords together. Notes that move by one fret give direction.</p>
+          <ul className="changes">
+            {changesOf(steps).map(({ from, to, text }) => (
+              <li key={`${from.symbol}-${to.symbol}`}>
+                <b>
+                  {from.symbol} → {to.symbol}
+                </b>
+                <span>{text}</span>
+              </li>
+            ))}
           </ul>
         </section>
 
-        <section>
-          <h3>Your neighbours</h3>
-          <p>
-            {next.name} is one place clockwise. It differs from {key.name} by a single note:{' '}
-            {change.gone[0]!.name} becomes{' '}
-            {change.fresh[0]!.name}.
-          </p>
-          <p>
-            That is why songs change so easily between neighbours. The chords {previous.short} and {next.short} are also chords in{' '}
-            {key.name}, on the 4th and 5th step.
-          </p>
-          <p>
-            See the notes in order: <a href={hrefTo({ page: 'scales', scale: mode })}>the {key.scale[0]!.name} {scaleWords(scaleType(mode))} scale</a>.
-          </p>
+        <section className="page-body__wide">
+          <h3>10. What to use it for</h3>
+          <ul className="facts">
+            <li>
+              <b>Find the key of a song.</b> Look for the slice where all its chords sit together. The one that feels finished is
+              home.
+            </li>
+            <li>
+              <b>Write a progression.</b> Stay inside the coloured slices and everything fits. Start at home, wander, and use{' '}
+              {pull.symbol} to come back.
+            </li>
+            <li>
+              <b>Change key.</b> Move every chord the same number of places around the circle. The numerals stay the same.
+            </li>
+            <li>
+              <b>Add a surprise.</b> Borrow a chord from just outside the slices. The further away, the bigger the surprise.
+            </li>
+          </ul>
         </section>
 
         <section className="page-body__wide">
@@ -281,4 +386,19 @@ function KeyView() {
 /** Triads in major and minor keys always have a page of their own, so their type is known. */
 function toBoardChord(c: { symbol: string; root: number; type?: ChordType; tones: readonly SpelledTone[] }): BoardChord {
   return { ...c, type: c.type! }
+}
+
+/** Every different chord change in a looping progression, put into words. */
+function changesOf(steps: readonly ProgressionChord[]) {
+  const seen = new Set<string>()
+  return steps.flatMap((from, i) => {
+    const to = steps[(i + 1) % steps.length]!
+    const id = `${from.symbol}-${to.symbol}`
+    if (from.symbol === to.symbol || seen.has(id)) return []
+    seen.add(id)
+    const { kept, moves } = chordMove(from.tones, to.tones)
+    const stays = kept.length ? `${listWords(kept.map((t) => t.name))} ${kept.length === 1 ? 'stays' : 'stay'}. ` : 'No note stays. '
+    const moved = moves.map((m) => `${m.from.name} goes ${m.frets > 0 ? 'up' : 'down'} ${fretCount(Math.abs(m.frets))} to ${m.to.name}`)
+    return [{ from, to, text: stays + (moved.length ? `${listWords(moved)}.` : '') }]
+  })
 }

@@ -150,3 +150,37 @@ a {
     scroll-margin-top: 400px;
   }
 }
+
+.interval-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 24px 48px;
+  margin-block: 14px;
+}
+
+.link-button {
+  border: 0;
+  padding: 0;
+  background: none;
+  text-decoration: underline var(--accent) 2px;
+  text-underline-offset: 3px;
+}
+
+.interval-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 30px 48px;
+  margin-top: 18px;
+}
+
+@media (max-width: 860px) {
+  .interval-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.roles--columns {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 16px 48px;
+  margin-top: 14px;
+}
