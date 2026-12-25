@@ -1,0 +1,21 @@
+.root-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.root-picker__btn {
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 10px;
+  min-width: 48px;
+  min-height: 44px;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.root-picker__btn[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}

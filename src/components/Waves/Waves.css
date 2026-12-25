@@ -1,0 +1,32 @@
+.waves {
+  margin: 0;
+}
+
+.waves svg {
+  display: block;
+  width: 100%;
+  max-width: 680px;
+}
+
+.waves path {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.waves text {
+  font: 800 18px var(--font-display);
+}
+
+.waves__meeting {
+  stroke: var(--mute);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.waves figcaption {
+  margin-top: 6px;
+  color: var(--mute);
+  font-size: 16px;
+  line-height: 1.5;
+  max-width: 68ch;
+}

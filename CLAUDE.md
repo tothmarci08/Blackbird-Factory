@@ -19,12 +19,13 @@ The full plan lives in the "Guitarmaxx plan" doc in the Claude project. Its esse
 - **No standard notation.** Only the fretboard, note names and intervals.
 - **No audio examples.** The built-in plucked-string synth is the only sound.
 - **No screen quizzes, scores or streaks.** Practice happens on the guitar, as "On the guitar" tasks.
-- **Explanations go under the visuals.** The fretboard carries the idea, the text explains what you're looking at.
+- **Day and night mode**, with a small switch in the header. Follows the computer until switched. Every colour needs both versions.
+- **Explanations go under the visuals**, in clearly separate blocks. The fretboard carries the idea, the text explains what you're looking at.
 
 ## Design principles
 
 1. **Guitar first.** Every topic ends with tasks done on the guitar, not on the screen.
-2. **Understand the why.** Never just "this is the shape": say which notes it's made of, why, and what that does to the sound.
+2. **Understand the why**, down to the physics. Never just "this is the shape": say which notes it's made of, why, and what that does to the sound.
 3. **Visual first, then words**, in plain language.
 4. **Each topic builds on the last.** Explain new ideas with ones already covered (chords as stacked intervals, keys as chords built from a scale).
 5. **Readable from a metre away.** Big fretboard, big labels (body text 17px, fretboard labels 15px or more).
@@ -33,7 +34,7 @@ The full plan lives in the "Guitarmaxx plan" doc in the Claude project. Its esse
 
 ### Interval colours
 
-Defined once in `src/styles/tokens.css` and mapped in `src/music/intervals.ts` (`intervalColor`). Never hard-code them elsewhere.
+Defined once in `src/styles/tokens.css` and mapped in `src/music/tones.ts` (`toneColorVar`, by scale step) and `src/music/intervals.ts` (`intervalColorVar`, by half steps). Never hard-code them elsewhere.
 
 | Interval      | Colour | Token                     |
 | ------------- | ------ | ------------------------- |
@@ -41,7 +42,7 @@ Defined once in `src/styles/tokens.css` and mapped in `src/music/intervals.ts` (
 | 2nd / 9th     | orange | `--interval-second`       |
 | 3rd (b3, 3)   | blue   | `--interval-third`        |
 | 4th / 11th    | teal   | `--interval-fourth`       |
-| b5 / tritone  | purple | `--interval-flat5`        |
+| b5, #4, #5    | purple | `--interval-flat5`        |
 | 5th           | green  | `--interval-fifth`        |
 | 6th / 13th    | pink   | `--interval-sixth`        |
 | 7th (b7, 7)   | gold   | `--interval-seventh`      |
@@ -63,7 +64,7 @@ Defined once in `src/styles/tokens.css` and mapped in `src/music/intervals.ts` (
 ## Build order
 
 1. **Foundation** (done in the first PR): Vite project, music-logic module with tests, Fretboard component, sound toggle, GitHub Pages deploy, the Neck page.
-2. **Explore tools**: rebuild the prototype's Neck, Chords, Scales and Circle of fifths pages properly, plus settings.
+2. **Explore tools** (done in the second PR): rebuild the prototype's Neck, Chords, Scales and Circle of fifths pages properly, plus settings.
 3. **Topic page template**, tested with "The minor chord".
 4. Modules 1 to 4. 5. Modules 5 to 7 plus the progression builder. 6. Modules 8 to 10. 7. Polish.
 
@@ -82,13 +83,26 @@ The owner reviews each milestone before the next one starts. Lesson text is revi
 
 ```
 src/
-  music/            pure music logic: notes, intervals, tuning (+ *.test.ts)
+  music/            pure music logic (+ *.test.ts): notes, intervals, tuning, tones (chord and scale notes),
+                    spelling (Eb or D#), acoustics (hertz, ratios, overtones, 5ths), chords, voicings (playable shapes), scales, keys
   components/
     Fretboard/      the neck as SVG; geometry.ts holds the tested layout maths
-    SettingsBar/    sound, labels, frets, sharps/flats switches
-  settings/         Settings type, localStorage parsing, React context, useSound()
+    BoardBand/      the full-width neck with its caption and shape buttons, used by every Explore page
+    BuildingBlocks/ notes as circles with the gaps between them
+    IntervalCard/   one interval explained: its name, hertz, waves, and why it sounds that way
+    Lessons/        the explanations under the neck: numbered cards with a picture, the text and an "In short"
+    Waves/ FifthsChain/ OvertoneRow/ OvertoneMatch/ ScaleFormula/ (a formula held against the major scale)
+    ChangeList/     what each note does from chord to chord
+    ShapeBreakdown/ a chord shape, string by string
+    Explained/      turns music words in a text into buttons that explain them, and the small window they open
+    ThemeSwitch/    the day and night switch in the header
+    NoteRuler/ ChordDiagram/ CircleOfFifths/ RootPicker/ Choices/ Segmented/
+  explore/          the chosen page, root, chord, scale and key, kept in the address (#/chords?root=C&type=min)
+  settings/         Settings type, localStorage parsing, React context, useSound(), usePlayNotes()
+  glossary/         terms.ts: every music word, what it means and why it is called that. Feeds Explained and the Words page
   sound/            plucked-string synth
-  pages/neck/       the Neck page and the logic that picks its dots
+  pages/            neck, intervals, chords, scales, circle, words, settings. Texts sit in chordCopy.ts, scaleCopy.ts, progressions.ts
+  pages/shared/     dots for chords and scales, generated sentences, shared page layout CSS
   styles/           tokens.css (all colours) and global.css
 ```
 
@@ -97,7 +111,21 @@ src/
 - Music logic stays pure (no React, no DOM) and every new function gets a unit test.
 - Pitch classes are 0 to 11 from C. Notes with an octave are MIDI numbers (60 = middle C). Strings are 0 (low E) to 5 (high e).
 - The Fretboard component only draws the marks it is given. Pages decide what to show.
-- Play sounds through `useSound()`, which respects the sound setting. Never call the synth directly from a page.
+- Note names of chords, scales and keys come from `spell()`, never from `noteName()`, so C minor has an Eb and not a D#.
+  The sharps/flats setting only decides ties and the Neck page.
+- Link to a chord, scale or key with `hrefTo()` from `useExplore()`.
+- Play sounds through `useSound()` or `usePlayNotes()`, which respect the sound setting. Never call the synth directly from a page.
+- **Explain, don't just describe.** Never only say a sound is "dark" or "tense". Say why: use hertz, simple ratios (3 : 2), how
+  often waves meet, and how far each note is from a calm one. Never drop a term like "minor 3rd" without explaining or linking it.
+- **Explain every name.** When a music word or naming tradition appears, say what it means and why it is called that. Add new words to
+  `src/glossary/terms.ts` with a `match`, and they are linked automatically in every `Lessons` card and `<Explained>` text. Hedge
+  where the history is unclear.
+- **Show how to hold it on the main neck.** Chords and scale positions pass a `hand` to `BoardBand` (rings, finger numbers, barre, ×). One
+  shape at a time, the most common first, with the others as buttons above the neck. Fingers come from `src/music/fingering.ts`.
+- **Go deep.** The owner wants explanations that build up full understanding. Work out an example with the real notes on screen,
+  say why at every step, and link to what it builds on. One idea per `Lessons` card, in an order where each builds on the last.
+- Write explanations with `{b3}` or `{b3:hz}` placeholders and `fillText()`, so they name the real notes on screen.
+- Physics claims must be true. Say so when a feeling is partly habit, and when frets only come close to a ratio.
 - Keep text plain and friendly, in short sentences. Avoid jargon until it has been introduced.
 - Work in small commits on a feature branch, and open a pull request for the owner to try before merging.
 

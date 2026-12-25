@@ -17,8 +17,20 @@ export interface FretMark {
   color: string
   /** Text colour. Defaults to white. */
   textColor?: string
-  /** "strong" is the main point of the picture, "soft" is supporting context. */
-  emphasis?: 'strong' | 'normal' | 'soft'
+  /** "strong" is the main point of the picture, "soft" is supporting context, "faint" is only a hint. */
+  emphasis?: 'strong' | 'normal' | 'soft' | 'faint'
+}
+
+/** How the left hand holds something: which dots, with which fingers. */
+export interface Hand {
+  /** Positions to ring, keyed by positionKey(). */
+  held: ReadonlySet<string>
+  /** Finger 1 (index) to 4 (little) per position. */
+  fingers: ReadonlyMap<string, number>
+  /** Fingers laid flat over several strings. */
+  flat: readonly { fret: number; from: number; to: number }[]
+  /** Strings not to play, marked with a cross left of the nut. */
+  muted: readonly number[]
 }
 
 export interface FretboardProps {
@@ -26,14 +38,16 @@ export interface FretboardProps {
   frets: number
   /** Dots to draw, keyed by positionKey(): "string-fret". */
   marks: ReadonlyMap<string, FretMark>
+  /** Drawn on top of the dots: how to hold the shape. */
+  hand?: Hand
   /** Called when a fret is clicked. */
   onPositionClick?: (pos: FretPosition) => void
   /** Describes what the board shows, for screen readers. */
   label: string
 }
 
-const RADIUS = { strong: 17, normal: 15, soft: 13 } as const
-const OPACITY = { strong: 1, normal: 1, soft: 0.8 } as const
+const RADIUS = { strong: 17, normal: 15, soft: 13, faint: 12 } as const
+const OPACITY = { strong: 1, normal: 1, soft: 0.8, faint: 0.4 } as const
 
 /**
  * The guitar neck as an SVG: right-handed, standard tuning, nut on the left,
@@ -41,7 +55,7 @@ const OPACITY = { strong: 1, normal: 1, soft: 0.8 } as const
  *
  * It only draws what it is given. Pages decide which notes to mark and how.
  */
-export function Fretboard({ frets, marks, onPositionClick, label }: FretboardProps) {
+export function Fretboard({ frets, marks, hand, onPositionClick, label }: FretboardProps) {
   const id = useId()
   const boardTop = TOP_STRING_Y - 16
   const boardHeight = STRING_GAP * 5 + 32
@@ -117,16 +131,32 @@ export function Fretboard({ frets, marks, onPositionClick, label }: FretboardPro
         </text>
       ))}
 
+      {/* Fingers laid flat, under the dots they press */}
+      {hand?.flat.map(({ fret, from, to }) => (
+        <rect
+          key={`${fret}-${from}`}
+          className="fretboard__flat"
+          x={noteX(fret, frets) - 13}
+          y={stringY(to) - 24}
+          width={26}
+          height={stringY(from) - stringY(to) + 48}
+          rx={13}
+        />
+      ))}
+
       {/* Notes and click targets */}
       {STANDARD_TUNING.map((s) =>
         Array.from({ length: frets + 1 }, (_, fret) => {
           const pos = { string: s.index, fret }
           const key = positionKey(pos)
-          const mark = marks.get(key)
+          const isMuted = fret === 0 && hand?.muted.includes(s.index)
+          const mark = isMuted ? undefined : marks.get(key)
           const box = hitBox(s.index, fret, frets)
           return (
             <g key={key}>
               {mark && <Dot mark={mark} x={noteX(fret, frets)} y={stringY(s.index)} />}
+              {hand?.held.has(key) && <Held x={noteX(fret, frets)} y={stringY(s.index)} finger={hand.fingers.get(key)} />}
+              {isMuted && <Cross x={noteX(0, frets)} y={stringY(s.index)} />}
               {onPositionClick && (
                 <rect
                   className="fretboard__hit"
@@ -143,6 +173,27 @@ export function Fretboard({ frets, marks, onPositionClick, label }: FretboardPro
   )
 }
 
+/** A ring around a note you hold or let ring, with the number of the finger. */
+function Held({ x, y, finger }: { x: number; y: number; finger?: number }) {
+  return (
+    <g className="fretboard__held">
+      <circle cx={x} cy={y} r={17.5} />
+      {finger && (
+        <>
+          <circle className="fretboard__finger" cx={x + 17} cy={y - 11} r={9.5} />
+          <text x={x + 17} y={y - 6} textAnchor="middle">
+            {finger}
+          </text>
+        </>
+      )}
+    </g>
+  )
+}
+
+function Cross({ x, y }: { x: number; y: number }) {
+  return <path className="fretboard__cross" d={`M${x - 8} ${y - 8}l16 16m0 -16l-16 16`} />
+}
+
 function Dot({ mark, x, y }: { mark: FretMark; x: number; y: number }) {
   const emphasis = mark.emphasis ?? 'normal'
   const r = RADIUS[emphasis]
@@ -153,7 +204,7 @@ function Dot({ mark, x, y }: { mark: FretMark; x: number; y: number }) {
         x={x}
         y={y + 5.5}
         fill={mark.textColor ?? '#fff'}
-        fontSize={mark.label.length > 2 ? 12 : emphasis === 'soft' ? 13 : 15}
+        fontSize={mark.label.length > 2 ? 12 : RADIUS[emphasis] < 15 ? 13 : 15}
         textAnchor="middle"
       >
         {mark.label}

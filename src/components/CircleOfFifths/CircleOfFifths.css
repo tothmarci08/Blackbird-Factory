@@ -1,0 +1,54 @@
+.circle {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.circle text {
+  font-family: var(--font-display);
+  font-weight: 800;
+  fill: var(--ink);
+  pointer-events: none;
+}
+
+.circle__key {
+  cursor: pointer;
+}
+
+.circle__key path {
+  fill: var(--chip);
+  stroke: var(--line);
+  stroke-width: 2;
+}
+
+.circle__key:hover path {
+  stroke: var(--accent);
+}
+
+.circle__key.is-near path {
+  fill: var(--accent-soft);
+}
+
+.circle__key.is-selected path {
+  fill: var(--accent);
+}
+
+.circle__key.is-selected text {
+  fill: var(--accent-ink);
+}
+
+.circle__key:focus-visible {
+  outline: none;
+}
+
+.circle__key:focus-visible path {
+  stroke: var(--ink);
+  stroke-width: 4;
+}
+
+.circle .circle__signature {
+  font-family: var(--font-body);
+  font-weight: 600;
+  fill: var(--mute);
+}

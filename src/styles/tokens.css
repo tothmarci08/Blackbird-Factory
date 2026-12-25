@@ -7,12 +7,15 @@
 
   /* Surfaces and text */
   --bg: light-dark(#ffffff, #121014);
+  /* Behind the explanation blocks, so each stands apart */
+  --desk: light-dark(#ece7ee, #0a090b);
   --ink: light-dark(#17131a, #f1edf2);
   --mute: light-dark(#5f5863, #a9a1ad);
   --line: light-dark(#e6e1e8, #2c2730);
   --chip: light-dark(#f4f1f5, #1e1a21);
   --accent: #e8452c;
   --accent-ink: #ffffff;
+  --accent-soft: light-dark(#fbdcd5, #4a231c);
 
   /* Fretboard (always dark wood, in both themes) */
   --board-band-top: #1c120d;
@@ -26,6 +29,9 @@
   --board-label: #9d8f86;
   --board-label-strong: #efe2d0;
   --board-caption: #cbbfb6;
+  /* Rings, finger numbers and bars that show how to hold a shape */
+  --board-hand: #fff6e6;
+  --board-hand-ink: #1c120d;
   --board-note-neutral: #5b4a40;
   --board-note-neutral-ink: #f2e9e1;
 
@@ -47,4 +53,13 @@
   --page-max: 1240px;
   --page-pad: max(16px, 4vw);
   --radius: 12px;
+}
+
+/* Set by the day and night switch. light-dark() above follows color-scheme. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }

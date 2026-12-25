@@ -1,0 +1,29 @@
+.theme-switch {
+  align-self: center;
+  width: 60px;
+  height: 34px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--chip);
+}
+
+.theme-switch__knob {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.theme-switch[aria-checked='true'] .theme-switch__knob {
+  transform: translateX(26px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-switch__knob {
+    transition: transform 0.15s;
+  }
+}

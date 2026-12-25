@@ -1,0 +1,65 @@
+.board-band {
+  background: linear-gradient(180deg, var(--board-band-top), var(--board-band-bottom));
+  padding-block: 16px 12px;
+}
+
+.board-band__controls {
+  display: flex;
+  justify-content: center;
+  padding: 0 16px 10px;
+}
+
+.board-band .choices__label {
+  color: var(--board-caption);
+  min-width: 0;
+  margin-right: 6px;
+}
+
+.board-band .choices__btn {
+  border-color: var(--board-note-neutral);
+  background: none;
+  color: var(--board-label-strong);
+  min-height: 34px;
+}
+
+.board-band .choices__btn[aria-pressed='true'] {
+  border-color: var(--board-hand);
+  background: var(--board-hand);
+  color: var(--board-hand-ink);
+}
+
+.board-band__scroll {
+  overflow-x: auto;
+  padding-inline: max(8px, 2vw);
+}
+
+.board-band__caption {
+  color: var(--board-caption);
+  font-size: 16px;
+  text-align: center;
+  margin: 8px auto 0;
+  padding-inline: 16px;
+  max-width: 100ch;
+}
+
+.board-band__reset {
+  margin-left: 12px;
+  border: 1px solid var(--board-label);
+  border-radius: 999px;
+  background: none;
+  color: var(--board-label-strong);
+  padding: 2px 14px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Only where enough of the page stays readable below the neck. */
+@media (min-width: 860px) and (min-height: 700px) {
+  .board-band.is-pinned {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-top: 8px;
+    box-shadow: 0 6px 16px #0004;
+  }
+}

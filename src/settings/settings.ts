@@ -10,6 +10,8 @@ export interface Settings {
   labels: 'names' | 'intervals'
   /** How black-key notes are spelled. */
   accidental: Accidental
+  /** Day or night colours. "system" follows the computer until the switch is used. */
+  theme: 'system' | 'light' | 'dark'
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -17,6 +19,7 @@ export const DEFAULT_SETTINGS: Settings = {
   frets: 15,
   labels: 'names',
   accidental: 'sharp',
+  theme: 'system',
 }
 
 export const SETTINGS_STORAGE_KEY = 'guitarmaxx.settings.v1'
@@ -31,6 +34,7 @@ export function parseSettings(raw: string | null): Settings {
       frets: saved.frets === 15 || saved.frets === 22 ? saved.frets : DEFAULT_SETTINGS.frets,
       labels: saved.labels === 'names' || saved.labels === 'intervals' ? saved.labels : DEFAULT_SETTINGS.labels,
       accidental: saved.accidental === 'sharp' || saved.accidental === 'flat' ? saved.accidental : DEFAULT_SETTINGS.accidental,
+      theme: saved.theme === 'light' || saved.theme === 'dark' ? saved.theme : DEFAULT_SETTINGS.theme,
     }
   } catch {
     return DEFAULT_SETTINGS

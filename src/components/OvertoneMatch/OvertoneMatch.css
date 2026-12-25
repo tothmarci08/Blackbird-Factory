@@ -1,0 +1,38 @@
+.overtones {
+  display: grid;
+  gap: 6px;
+  align-items: center;
+  margin-block: 14px 18px;
+}
+
+.overtones > b {
+  font: 800 19px var(--font-display);
+}
+
+.overtones__cell {
+  border-radius: 8px;
+  background: var(--chip);
+  color: var(--mute);
+  padding: 7px 2px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.overtones__cell small {
+  display: block;
+  font-size: 14px;
+}
+
+.overtones__cell.is-match {
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .overtones__cell,
+  .overtones__cell small {
+    font-size: 11px;
+  }
+}

@@ -1,0 +1,38 @@
+.ruler {
+  display: grid;
+  gap: 4px;
+  max-width: 900px;
+}
+
+.ruler__cell {
+  text-align: center;
+  font-size: 15px;
+  color: var(--mute);
+}
+
+.ruler__note {
+  display: grid;
+  place-items: center;
+  height: 48px;
+  border-radius: 8px;
+  background: var(--chip);
+  font-weight: 600;
+}
+
+.ruler__note.is-on {
+  color: #fff;
+  font-weight: 700;
+  font-size: 17px;
+}
+
+.ruler__cell small {
+  display: block;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+@media (max-width: 600px) {
+  .ruler__cell small {
+    font-size: 10px;
+  }
+}
