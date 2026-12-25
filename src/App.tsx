@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { GlossaryProvider } from './components/Explained/Explained'
 import { Segmented } from './components/Segmented/Segmented'
 import { ThemeSwitch } from './components/ThemeSwitch/ThemeSwitch'
 import { ExploreProvider, useExplore } from './explore/ExploreContext'
@@ -9,6 +10,7 @@ import { IntervalsPage } from './pages/intervals/IntervalsPage'
 import { NeckPage } from './pages/neck/NeckPage'
 import { ScalesPage } from './pages/scales/ScalesPage'
 import { SettingsPage } from './pages/settings/SettingsPage'
+import { WordsPage } from './pages/words/WordsPage'
 import { SettingsProvider, useSettings } from './settings/SettingsContext'
 import './pages/shared/explore.css'
 import './App.css'
@@ -19,6 +21,7 @@ const PAGES: Record<Page, { title: string; Component: () => React.JSX.Element }>
   chords: { title: 'Chords', Component: ChordsPage },
   scales: { title: 'Scales', Component: ScalesPage },
   circle: { title: 'Circle of fifths', Component: CirclePage },
+  words: { title: 'Words', Component: WordsPage },
   settings: { title: 'Settings', Component: SettingsPage },
 }
 
@@ -26,7 +29,9 @@ export function App() {
   return (
     <SettingsProvider>
       <ExploreProvider>
-        <Shell />
+        <GlossaryProvider>
+          <Shell />
+        </GlossaryProvider>
       </ExploreProvider>
     </SettingsProvider>
   )

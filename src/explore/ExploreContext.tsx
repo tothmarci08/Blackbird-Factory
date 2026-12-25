@@ -35,8 +35,8 @@ export function ExploreProvider({ children }: { children: ReactNode }) {
     const hash = formatHash(selection)
     if (location.hash !== hash) history.replaceState(null, '', hash)
     try {
-      // Settings isn't a place to start from, so it is never the remembered page.
-      if (selection.page !== 'settings') localStorage.setItem(SELECTION_STORAGE_KEY, hash)
+      // The words and the settings have no root to remember, and aren't places to start from.
+      if (selection.page !== 'settings' && selection.page !== 'words') localStorage.setItem(SELECTION_STORAGE_KEY, hash)
     } catch {
       // No storage: the choice just isn't remembered.
     }

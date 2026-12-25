@@ -4,17 +4,19 @@ import { BuildingBlocks } from '../../components/BuildingBlocks/BuildingBlocks'
 import { ChangeList, changeText } from '../../components/ChangeList/ChangeList'
 import { Choices } from '../../components/Choices/Choices'
 import { CircleOfFifths } from '../../components/CircleOfFifths/CircleOfFifths'
+import { Explained } from '../../components/Explained/Explained'
 import { FifthsChain } from '../../components/FifthsChain/FifthsChain'
 import { Lessons, type Lesson } from '../../components/Lessons/Lessons'
 import { Segmented } from '../../components/Segmented/Segmented'
 import { Waves } from '../../components/Waves/Waves'
 import { useExplore } from '../../explore/ExploreContext'
 import {
-  CIRCLE, chordFromNumeral, circleIndex, diatonicChords, findVoicings, hertzText, keyOf, keysWithChord, midiAt, newNotes,
+  CIRCLE, chordFromNumeral, circleIndex, commonVoicing, diatonicChords, findVoicings, hertzText, keyOf, keysWithChord, midiAt, newNotes,
   pitchClassAt, relativeKey, rootNameFor, scaleType, spell, toneColorVar, toneHertz, tones, voicingKeys, voicingPositions,
-  voicingText, type ChordType, type FretPosition, type Key, type SpelledTone,
+  type ChordType, type FretPosition, type Key, type SpelledTone,
 } from '../../music'
 import { usePlayNotes, useSettings, useSound } from '../../settings/SettingsContext'
+import { chordHand, holdText } from '../shared/hands'
 import { listWords } from '../shared/sentences'
 import { chordInScaleMarks, describeNote, toneMarks } from '../shared/toneMarks'
 import { PROGRESSIONS, chordJob } from './progressions'
@@ -63,14 +65,18 @@ function KeyView() {
 
   const chord: BoardChord | undefined =
     current?.from === 'key' ? toBoardChord(chords[current.index]!) : current ? steps[current.index] : undefined
-  const shape = chord && findVoicings(chord.root, chord.type.id, settings.frets)[0]
+  const usualShape = (c: BoardChord) => {
+    const shapes = findVoicings(c.root, c.type.id, settings.frets)
+    return shapes[commonVoicing(shapes)]!
+  }
+  const shape = chord && usualShape(chord)
   const boardOptions = { frets: settings.frets, labels: settings.labels }
   const marks = chord
     ? chordInScaleMarks(key.scale, chord.tones, { ...boardOptions, focus: voicingKeys(shape!) })
     : toneMarks({ ...boardOptions, tones: key.scale })
 
   function strum(c: BoardChord) {
-    playNotes(voicingPositions(findVoicings(c.root, c.type.id, settings.frets)[0]!).map(midiAt))
+    playNotes(voicingPositions(usualShape(c)).map(midiAt))
   }
 
   function showStep(index: number) {
@@ -112,7 +118,7 @@ function KeyView() {
   const caption = clicked
     ? describeNote(pitchClassAt(clicked), chord?.tones ?? key.scale, chord?.symbol ?? key.name)
     : chord
-      ? `${chord.symbol} (${listWords(chord.tones.map((t) => t.name))}). Play it as ${voicingText(shape!)}. The grey dots are the rest of ${key.name}.`
+      ? `${chord.symbol} (${listWords(chord.tones.map((t) => t.name))}). How to hold it: ${holdText(shape!)}`
       : `Every note of ${key.name}. Pick a chord above to light it up.`
 
   // The example song: three chords, and the major keys each of them belongs to.
@@ -476,6 +482,9 @@ function KeyView() {
           <p>
             <b>{progression.numerals.join(' – ')}</b>, in {key.name}: {steps.map((s) => s.symbol).join(' – ')}.
           </p>
+          <h4>Why it's called that</h4>
+          <p>{progression.called}</p>
+          <h4>Why it works</h4>
           <p>{progression.why}</p>
           <h4>Note by note</h4>
           <p>Here is what happens at each change, including the way back to the start:</p>
@@ -546,7 +555,8 @@ function KeyView() {
           </p>
           <h4>Borrow a chord</h4>
           <p>
-            One chord from outside wakes the listener up. Try {borrowed.symbol} instead of {chords[3]!.symbol}. Only one note differs, and it
+            One chord from outside wakes the listener up. It's called a borrowed chord, because the song takes it from another key and
+            goes straight back to its own. Try {borrowed.symbol} instead of {chords[3]!.symbol}. Only one note differs, and it
             isn't in {key.name}.{' '}
             {mode === 'major'
               ? `It comes from ${home} minor and lets a shadow fall on the progression. Then it slides down one fret into ${chords[0]!.tones[2]!.name}, a note of ${chords[0]!.symbol}.`
@@ -604,7 +614,9 @@ function KeyView() {
           </div>
 
           <div>
-            <h3>Chords in this key</h3>
+            <h3>
+              <Explained>Chords in this key</Explained>
+            </h3>
             <div className="card-row" style={{ gridTemplateColumns: 'repeat(7, minmax(0, 1fr))' }}>
               {chords.map((c, i) => (
                 <button
@@ -629,7 +641,9 @@ function KeyView() {
           </div>
 
           <div>
-            <h3>Progressions</h3>
+            <h3>
+              <Explained>Progressions</Explained>
+            </h3>
             <Choices
               label="Progression"
               hideLabel
@@ -669,6 +683,7 @@ function KeyView() {
 
       <BoardBand
         marks={marks}
+        hand={shape && chordHand(shape)}
         onPositionClick={(pos) => {
           setClicked(pos)
           play(midiAt(pos))

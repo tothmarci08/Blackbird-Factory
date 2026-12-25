@@ -247,3 +247,23 @@ export const CHORD_EXAMPLE: Record<ChordId, { chords: readonly (readonly [string
     text: 'Two 9 chords in a groove. None of them goes home. As in blues, the tension itself is the sound, and the 9 keeps it smooth.',
   },
 }
+
+/** The glossary entries that tell where a chord's name comes from. */
+export const CHORD_NAME_TERMS: Record<ChordId, readonly string[]> = {
+  maj: ['majorMinor'],
+  min: ['majorMinor'],
+  dim: ['diminished'],
+  aug: ['augmented'],
+  sus2: ['sus'],
+  sus4: ['sus'],
+  p5: ['power'],
+  dom7: ['dominant', 'seventhChord'],
+  maj7: ['seventhChord'],
+  min7: ['seventhChord'],
+  m7b5: ['halfDim'],
+  dim7: ['diminished', 'seventhChord'],
+  add9: ['ninth', 'colour'],
+  six: ['colour'],
+  m6: ['colour'],
+  dom9: ['dominant', 'ninth'],
+}

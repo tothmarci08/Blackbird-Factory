@@ -5,6 +5,7 @@ import {
   tones,
 } from '../../music'
 import { usePlayNotes, useSettings } from '../../settings/SettingsContext'
+import { Explained } from '../Explained/Explained'
 import { Waves } from '../Waves/Waves'
 import { INTERVAL_SOUND } from './intervalCopy'
 import './IntervalCard.css'
@@ -51,7 +52,7 @@ export function IntervalCard({ lowName, lowMidi, lowHertz, label, lowColor, high
       </h4>
       {role && <p>{role}</p>}
       <p>
-        <b>The name.</b> {explainNumber(lowName, label)} {explainQuality(label)}
+        <b>The name.</b> {explainNumber(lowName, label)} <Explained>{explainQuality(label)}</Explained>
       </p>
       <p>
         <b>In hertz.</b> {lowName} is {hertzText(lowHertz)}, {highName} is {hertzText(highHertz)}. That is{' '}
@@ -59,7 +60,7 @@ export function IntervalCard({ lowName, lowMidi, lowHertz, label, lowColor, high
       </p>
       <Waves notes={[{ name: lowName, semitones: 0, color: lowColor }, { name: highName, semitones, color: highColor }]} />
       <p>
-        <b>Why it sounds that way.</b> {sound}
+        <b>Why it sounds that way.</b> <Explained>{sound}</Explained>
       </p>
       {settings.sound && (
         <button

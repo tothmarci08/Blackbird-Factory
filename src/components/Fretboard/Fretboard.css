@@ -40,3 +40,39 @@
 .fretboard__hit:hover {
   fill: #ffffff10;
 }
+
+/* How to hold it */
+.fretboard__held,
+.fretboard__flat {
+  pointer-events: none;
+}
+
+.fretboard__held circle {
+  fill: none;
+  stroke: var(--board-hand);
+  stroke-width: 3;
+}
+
+.fretboard__held .fretboard__finger {
+  fill: var(--board-hand);
+  stroke: var(--board-hand-ink);
+  stroke-width: 1;
+}
+
+.fretboard__held text {
+  fill: var(--board-hand-ink);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.fretboard__flat {
+  fill: var(--board-hand);
+  opacity: 0.45;
+}
+
+.fretboard__cross {
+  stroke: var(--board-hand);
+  stroke-width: 3;
+  stroke-linecap: round;
+  pointer-events: none;
+}

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { INTERVAL_SOUND } from '../../components/IntervalCard/intervalCopy'
 import { CHORDS, SCALES, chordType, isIntervalLabel, phraseNotes } from '../../music'
 import { CHORD_COPY, CHORD_EXAMPLE, CHORD_READING, TONE_ROLES } from '../chords/chordCopy'
-import { DEGREE_ROLES, SCALE_COPY, SCALE_PHRASES } from '../scales/scaleCopy'
+import { DEGREE_ROLES, SCALE_COPY, SCALE_NAMES, SCALE_PHRASES } from '../scales/scaleCopy'
 import { fillText } from './fillText'
 
 describe('fillText', () => {
@@ -14,7 +14,7 @@ describe('fillText', () => {
   it('understands every placeholder in the chord and scale texts', () => {
     const texts = [
       ...CHORDS.flatMap((c) => [...CHORD_COPY[c.id].why, CHORD_READING[c.id], CHORD_EXAMPLE[c.id].text]),
-      ...SCALES.flatMap((s) => [...SCALE_COPY[s.id].why, SCALE_PHRASES[s.id].text]),
+      ...SCALES.flatMap((s) => [...SCALE_COPY[s.id].why, SCALE_PHRASES[s.id].text, SCALE_NAMES[s.id]]),
     ]
     for (const text of texts) expect(fillText(text, 'D', 2)).not.toMatch(/[{}]|undefined|NaN/)
   })

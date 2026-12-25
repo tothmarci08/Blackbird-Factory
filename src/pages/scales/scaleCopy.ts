@@ -181,3 +181,19 @@ export const SCALE_PHRASES: Record<ScaleId, { notes: string; text: string }> = {
     text: 'The first half says minor, because of {b3}. The second half climbs exactly like a major scale and gets pulled into {1} by {7}. The change of mood in the middle is the point.',
   },
 }
+
+/** Where the name of each scale comes from. */
+export const SCALE_NAMES: Record<ScaleId, string> = {
+  major: '“Major” is Latin for “greater”. It describes the 3rd, the distance from {1} to {3}. It comes in two sizes, and this scale has the bigger one, 4 frets. It says nothing about being better or more important.',
+  minor: '“Minor” is Latin for “smaller”: the 3rd, from {1} to {b3}, is the small one, 3 frets. “Natural” means that nothing was edited. Harmonic and melodic minor are versions of this scale with raised notes.',
+  minorPentatonic: '“Penta” is Greek for five, “tonic” comes from “tonos”, tone. So it’s a scale of five notes. “Minor” because its 3rd is the small one, {b3}, 3 frets above {1}.',
+  majorPentatonic: '“Penta” is Greek for five, “tonic” comes from “tonos”, tone. So it’s a scale of five notes. “Major” because its 3rd is the big one, {3}, 4 frets above {1}.',
+  blues: 'It’s named after the music, which African Americans created in the southern United States. “The blues” already meant low spirits. The extra note {b5} is called a blue note. Singers hit it somewhere between the frets, and {b5} is the closest the frets get.',
+  dorian: 'After the Dorians, one of the peoples of ancient Greece.',
+  phrygian: 'After Phrygia, an ancient kingdom in what is now Turkey.',
+  lydian: 'After Lydia, an ancient kingdom next to Phrygia.',
+  mixolydian: 'It means “mixed Lydian”. Think of it as a cousin of Lydian, because both are major scales with one note changed.',
+  locrian: 'After Locris, a region of ancient Greece. The name was attached much later than the others, because this scale was hardly ever used.',
+  harmonicMinor: '“Minor” because of the small 3rd, {b3}. “Harmonic” because the 7th was raised for the harmony, which means the chords: with {7}, the chord on {5} becomes major and pulls home.',
+  melodicMinor: '“Minor” because of the small 3rd, {b3}. “Melodic” because it was made for the melody: raising the 6th as well removes the 3-fret leap that is hard to sing.',
+}

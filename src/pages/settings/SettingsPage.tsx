@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Explained } from '../../components/Explained/Explained'
 import { Segmented } from '../../components/Segmented/Segmented'
 import { useSettings } from '../../settings/SettingsContext'
 import './SettingsPage.css'
@@ -78,7 +79,9 @@ function Row({ title, text, children }: { title: string; text: string; children:
     <section className="settings-page__row">
       <div>
         <h3>{title}</h3>
-        <p>{text}</p>
+        <p>
+          <Explained>{text}</Explained>
+        </p>
       </div>
       {children}
     </section>

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { BoardBand } from '../../components/BoardBand/BoardBand'
 import { BuildingBlocks } from '../../components/BuildingBlocks/BuildingBlocks'
 import { Choices } from '../../components/Choices/Choices'
+import { Explained } from '../../components/Explained/Explained'
 import { FifthsChain } from '../../components/FifthsChain/FifthsChain'
 import { Lessons, type Lesson } from '../../components/Lessons/Lessons'
 import { NoteRuler } from '../../components/NoteRuler/NoteRuler'
@@ -9,6 +10,7 @@ import { RootPicker } from '../../components/RootPicker/RootPicker'
 import { ScaleFormula } from '../../components/ScaleFormula/ScaleFormula'
 import { Segmented } from '../../components/Segmented/Segmented'
 import { useExplore } from '../../explore/ExploreContext'
+import { term } from '../../glossary/terms'
 import {
   SCALES, STANDARD_TUNING, diatonicChords, fifthsFromRoot, fretCount, hertzText, isUnbrokenChain, leanings, midiAt,
   oneStringStart, phraseNotes, phrasePositions, pitchClass, pitchClassAt, ratioOf, rootNameFor, scalePositionKeys,
@@ -17,14 +19,15 @@ import {
 } from '../../music'
 import { usePlayNotes, useSettings, useSound } from '../../settings/SettingsContext'
 import { fillText } from '../shared/fillText'
+import { scaleHand } from '../shared/hands'
 import { keepInView } from '../shared/keepInView'
 import { changeSentence, listWords } from '../shared/sentences'
 import { chordInScaleMarks, describeNote, toneMarks } from '../shared/toneMarks'
-import { DEGREE_ROLES, SCALE_COPY, SCALE_PHRASES } from './scaleCopy'
+import { DEGREE_ROLES, SCALE_COPY, SCALE_NAMES, SCALE_PHRASES } from './scaleCopy'
 
-const GROUPS: { id: ScaleGroup; label: string }[] = [
+const GROUPS: { id: ScaleGroup; label: string; about?: string }[] = [
   { id: 'start', label: 'Start here' },
-  { id: 'mode', label: 'Modes' },
+  { id: 'mode', label: 'Modes', about: 'mode' },
   { id: 'more', label: 'More' },
 ]
 
@@ -46,7 +49,8 @@ function ScaleView() {
   const { settings } = useSettings()
   const play = useSound()
   const playNotes = usePlayNotes()
-  const [positionNumber, setPositionNumber] = useState<number | null>(null)
+  /** The position on the neck, "first" for the lowest number that fits, or null for the whole neck. */
+  const [positionNumber, setPositionNumber] = useState<number | 'first' | null>('first')
   const [chordSize, setChordSize] = useState<3 | 4>(3)
   const [chordDegree, setChordDegree] = useState<number | null>(null)
   const [clicked, setClicked] = useState<FretPosition | null>(null)
@@ -60,8 +64,8 @@ function ScaleView() {
   const steps = scaleSteps(type.tones)
   const parent = type.parent && scaleType(type.parent)
 
-  const positions = scalePositions(root, type)
-  const position = positions.find((p) => p.number === positionNumber && p.highest <= settings.frets)
+  const positions = scalePositions(root, type).filter((p) => p.highest <= settings.frets)
+  const position = positionNumber === 'first' ? positions[0] : positions.find((p) => p.number === positionNumber)
   const chords = diatonicChords(root, type, chordSize, settings.accidental)
   const chord = chordDegree === null ? undefined : chords[chordDegree]
 
@@ -107,7 +111,7 @@ function ScaleView() {
     : chord
       ? `${chord.symbol} inside ${title}, coloured from its own root ${chord.tones[0]!.name}. The grey dots are the rest of the scale.`
       : position
-        ? `Position ${position.number}: all six strings between ${position.lowest === 0 ? 'the open strings' : `fret ${position.lowest}`} and fret ${position.highest}. The faint dots are the rest of the scale.`
+        ? `Position ${position.number}: one place for your hand, from low E to high e. The small numbers are fingers: 1 index, 2 middle, 3 ring, 4 little.${position.lowest === 0 ? ' A ring without a number is an open string.' : ''}${tones.length > 6 ? ' Let your hand slide along as you go up.' : ''}`
         : `Every note of ${title}. Go from one red dot to the next and you've played the whole scale.`
 
   const fill = (text: string) => fillText(text, rootName, root)
@@ -143,6 +147,13 @@ function ScaleView() {
             Between {rootName} and the next {rootName} there are 12 notes, one per fret. A scale is a choice of some of them. This
             one takes {tones.length}: {listWords(tones.map((t) => t.name))}. After the last note it starts again, an octave higher.
           </p>
+          <h4>Why it's called {scaleWords(type)}</h4>
+          <p>{fill(SCALE_NAMES[type.id])}</p>
+          {type.group === 'mode' && (
+            <p>
+              <b>Why “mode”?</b> {term('mode').name}
+            </p>
+          )}
           <h4>Why not use all 12?</h4>
           <p>
             Play every fret from 0 to 12 on one string. It sounds like a siren. Every step is the same size, so no note stands out,
@@ -222,7 +233,7 @@ function ScaleView() {
               the language for everything else in this app. A “3rd” is the 3rd note of this scale, a “5th” is the 5th.
             </p>
             <p>
-              Other scales and chords are described as changes to it. A <b>b</b> means one fret lower, a <b>#</b> one fret higher. So
+              Other scales and chords are described as changes to it. A <b>b</b> (say “flat”) means one fret lower, a <b>#</b> (say “sharp”) one fret higher. So
               “b3” means: take the 3, {tones[2]!.name}, and go one fret down to {fill('{b3}')}. That's the note that makes{' '}
               <a href={hrefTo({ scale: 'minor' })}>{rootName} minor</a>.
             </p>
@@ -235,7 +246,7 @@ function ScaleView() {
           <>
             <p>
               The numbers come from the <a href={hrefTo({ scale: 'major' })}>{rootName} major scale</a>, the top row above. It works
-              as a ruler. A number alone means the note is the same as in major. A <b>b</b> means one fret lower, a <b>#</b> one
+              as a ruler. A number alone means the note is the same as in major. A <b>b</b> (say “flat”) means one fret lower, a <b>#</b> (say “sharp”) one
               fret higher.
             </p>
             <p>
@@ -569,10 +580,17 @@ function ScaleView() {
             one string and you see the step pattern {steps.join(' · ')} again and again.
           </p>
           <p>
-            The <b>positions</b> at the top of the page cut the neck into pieces that one hand can reach. Position 1 begins with the root on
+            The <b>positions</b> above the neck cut the neck into pieces that one hand can reach. Position 1 begins with the root on
             the low E string, position 2 with the next note, and so on. Each uses{' '}
             {tones.length < 7 ? 'two notes per string' : 'three notes per string'}
             {type.id === 'blues' && ', plus the b5'}. The top of one is the bottom of the next, so together they cover everything.
+          </p>
+          <p>
+            The small numbers on the neck are fingers. Within a position each finger looks after its own fret, so you don't have to
+            think about where to go next.{' '}
+            {tones.length > 6 && 'With three notes on a string the stretch is up to five frets wide, so the hand slides along a little as you go up. '}
+            They are a suggestion, so change them if your hand disagrees.
+            {settings.frets < 22 && ' Positions that reach above fret 15 are only listed if you choose a 22-fret neck in Settings.'}
           </p>
           <p>
             Why does the pattern bend between the G and B string? All other neighbouring strings are 5 frets apart in pitch, those two only
@@ -614,7 +632,9 @@ function ScaleView() {
       <div className="wrap page-top">
         <div className="page-title">
           <h2>{title}</h2>
-          <p>{copy.idea}</p>
+          <p>
+            <Explained>{copy.idea}</Explained>
+          </p>
         </div>
         <RootPicker
           root={root}
@@ -626,34 +646,35 @@ function ScaleView() {
             <Choices
               key={g.id}
               label={g.label}
+              about={g.about}
               options={SCALES.filter((s) => s.group === g.id)}
               value={type.id}
               onPick={(scale) => select({ scale })}
             />
           ))}
         </div>
-        <div className="choices" role="group" aria-label="Position on the neck">
-          <span className="choices__label">Position</span>
-          <button type="button" className="choices__btn" aria-pressed={!position && !chord} onClick={() => pickPosition(null)}>
-            Whole neck
-          </button>
-          {positions.map((p) => (
-            <button
-              key={p.number}
-              type="button"
-              className="choices__btn"
-              aria-pressed={p === position && !chord}
-              disabled={p.highest > settings.frets}
-              title={p.highest > settings.frets ? 'Needs a 22-fret neck. You can change that in Settings.' : undefined}
-              onClick={() => pickPosition(p.number)}
-            >
-              {p.number}: frets {p.lowest}–{p.highest}
-            </button>
-          ))}
-        </div>
       </div>
 
-      <BoardBand marks={marks} onPositionClick={onPositionClick} label={`Fretboard showing ${title}`} caption={caption} onReset={chord && (() => setChordDegree(null))} />
+      <BoardBand
+        marks={marks}
+        hand={!chord && position ? scaleHand(position) : undefined}
+        controls={
+          <Choices
+            label="Position"
+            about="position"
+            options={[
+              ...positions.map((p) => ({ id: String(p.number), name: `${p.number} · frets ${p.lowest}–${p.highest}` })),
+              { id: 'all', name: 'Whole neck' },
+            ]}
+            value={chord ? null : position ? String(position.number) : 'all'}
+            onPick={(id) => pickPosition(id === 'all' ? null : Number(id))}
+          />
+        }
+        onPositionClick={onPositionClick}
+        label={`Fretboard showing ${title}`}
+        caption={caption}
+        onReset={chord && (() => setChordDegree(null))}
+      />
 
       <Lessons items={lessons} />
     </article>

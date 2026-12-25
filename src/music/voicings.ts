@@ -17,6 +17,8 @@ interface Template {
   frets: string
   /** True when the shape only works with open strings. */
   openOnly?: boolean
+  /** True for a shape that players seldom choose first, even where it uses open strings. */
+  rare?: boolean
 }
 
 export interface Voicing {
@@ -25,6 +27,7 @@ export interface Voicing {
   frets: readonly (number | null)[]
   /** True when at least one open string rings. */
   open: boolean
+  rare?: boolean
   /** The finger laid flat across several strings, if the shape needs one. */
   barre?: { fret: number; from: number; to: number }
 }
@@ -34,7 +37,7 @@ const open = (family: ShapeFamily, frets: string): Template => ({ family, frets,
 
 const TEMPLATES: Record<ChordId, readonly Template[]> = {
   maj: [shape('E', '022100'), shape('A', 'x02220'), shape('D', 'xx0232'), shape('C', 'x32010'), open('G', '320003')],
-  min: [shape('E', '022000'), shape('A', 'x02210'), shape('D', 'xx0231'), shape('C', 'x3101x')],
+  min: [shape('E', '022000'), shape('A', 'x02210'), shape('D', 'xx0231'), { ...shape('C', 'x3101x'), rare: true }],
   dim: [shape('E', '0120xx'), shape('A', 'x0121x'), shape('D', 'xx0131')],
   aug: [shape('E', '0x211x'), shape('A', 'x03221'), shape('D', 'xx0332'), shape('C', 'x3211x')],
   sus2: [open('E', '024400'), shape('A', 'x02200'), shape('D', 'xx0230'), open('C', 'x30013'), open('G', '300233')],
@@ -55,7 +58,7 @@ const TEMPLATES: Record<ChordId, readonly Template[]> = {
     open('E', '022120'), shape('E', '3x243x'), shape('A', 'x02222'), shape('D', 'xx0202'), open('C', 'x32210'), open('G', '320000'),
   ],
   m6: [shape('E', '022020'), open('A', 'x02212'), shape('C', 'x31213'), shape('D', 'xx0201')],
-  dom9: [shape('E', '020102'), open('A', 'x02423'), shape('C', 'x32333'), open('G', '300001')],
+  dom9: [{ ...shape('E', '020102'), rare: true }, open('A', 'x02423'), shape('C', 'x32333'), open('G', '300001')],
 }
 
 /** Playable shapes for a chord, from the nut up, that fit on a neck with this many frets. */
@@ -79,9 +82,19 @@ export function findVoicings(root: number, id: ChordId, totalFrets: number): Voi
     // Two templates of one family can land on the same root. Keep the first.
     const key = `${template.family}-${frets[bass]}`
     if (found.has(key)) continue
-    found.set(key, { family: template.family, frets, open: isOpen, barre: findBarre(base, frets, slide) })
+    found.set(key, { family: template.family, frets, open: isOpen, rare: template.rare, barre: findBarre(base, frets, slide) })
   }
   return [...found.values()].sort((a, b) => lowestFret(a) - lowestFret(b) || highestFret(a) - highestFret(b))
+}
+
+/**
+ * The shape most players would pick first, as an index into findVoicings(): one with open
+ * strings if there is one, then the lowest barre chord from the E or A shape, then the lowest shape.
+ */
+export function commonVoicing(voicings: readonly Voicing[]): number {
+  const wishes: ((v: Voicing) => boolean)[] = [(v) => v.open, (v) => v.family === 'E' || v.family === 'A', () => true]
+  const found = wishes.map((wish) => voicings.findIndex((v) => !v.rare && wish(v))).find((i) => i >= 0)
+  return found ?? 0
 }
 
 function findBarre(base: readonly (number | null)[], frets: readonly (number | null)[], slide: number): Voicing['barre'] {

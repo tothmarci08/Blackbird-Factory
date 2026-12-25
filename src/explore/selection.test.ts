@@ -13,6 +13,12 @@ describe('selection in the address', () => {
       expect(parseHash(formatHash(s), DEFAULT_SELECTION)).toEqual(s)
     }
   })
+  it('needs nothing but the page for the words and the settings', () => {
+    for (const page of ['words', 'settings'] as const) {
+      expect(formatHash({ ...DEFAULT_SELECTION, page })).toBe(`#/${page}`)
+      expect(parseHash(`#/${page}`, { ...DEFAULT_SELECTION, root: 4 })).toEqual({ ...DEFAULT_SELECTION, page, root: 4 })
+    }
+  })
   it('keeps the root when a link leaves it out', () => {
     expect(parseHash('#/scales', { ...DEFAULT_SELECTION, root: 9 })).toMatchObject({ page: 'scales', root: 9 })
   })

@@ -124,13 +124,13 @@ a {
 }
 
 /* Room for the pinned neck, see keepInView.ts */
-@media (min-width: 860px) and (min-height: 640px) {
+@media (min-width: 860px) and (min-height: 700px) {
   .lessons .card {
-    scroll-margin-top: 400px;
+    scroll-margin-top: 450px;
   }
 
   .board-band.is-pinned ~ .lessons .lesson {
-    scroll-margin-top: 390px;
+    scroll-margin-top: 440px;
   }
 }
 

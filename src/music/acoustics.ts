@@ -121,9 +121,9 @@ export function explainQuality(label: string): string {
   const quality = toneName(label).split(' ')[0]
   switch (label) {
     case '1': return 'No distance at all.'
-    case '4': return '“Perfect” because a 4th has only one normal size, 5 frets. It has no major and minor version.'
-    case '5': return '“Perfect” because a 5th has only one normal size, 7 frets. It has no major and minor version.'
-    case 'b5': return 'A normal (perfect) 5th is 7 frets. This one is a fret smaller, and “diminished” means made smaller.'
+    case '4': return '“Perfect” because a 4th has only one normal size, 5 frets, with no major and minor version. Medieval musicians gave this name to the smoothest intervals, the ones with the simplest ratios.'
+    case '5': return '“Perfect” because a 5th has only one normal size, 7 frets, with no major and minor version. Medieval musicians gave this name to the smoothest intervals, the ones with the simplest ratios.'
+    case 'b5': return 'A normal (perfect) 5th is 7 frets. This one is a fret smaller, and “diminished” means made smaller. It’s also called a tritone, because 6 frets are three whole steps, or whole tones.'
     case '#4': return 'A normal (perfect) 4th is 5 frets. This one is a fret bigger, and “augmented” means made bigger.'
     case '#5': return 'A normal (perfect) 5th is 7 frets. This one is a fret bigger, and “augmented” means made bigger.'
     case 'bb7': return 'A minor 7th is 10 frets. This one is a fret smaller again, and “diminished” means made smaller.'
@@ -132,7 +132,7 @@ export function explainQuality(label: string): string {
   const small = { 2: 1, 3: 3, 6: 8, 7: 10 }[degree]!
   const ordinal = degree === 2 ? '2nd' : degree === 3 ? '3rd' : `${degree}th`
   const sizes = `A ${ordinal} comes in two sizes: ${small} ${small === 1 ? 'fret' : 'frets'} (minor) and ${small + 1} frets (major).`
-  return `${sizes} This is the ${quality === 'minor' ? 'small' : 'big'} one. The words only mean “smaller” and “bigger”.`
+  return `${sizes} This is the ${quality === 'minor' ? 'small' : 'big'} one. The words are Latin for “smaller” and “greater”, and mean nothing more than that.`
 }
 
 /** Steps of a 5th between the root and each tone: the 5 is 1, the 2 is 2, the 4 is -1. */

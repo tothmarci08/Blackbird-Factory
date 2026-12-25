@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { BoardBand } from '../../components/BoardBand/BoardBand'
 import { Choices } from '../../components/Choices/Choices'
+import { Explained } from '../../components/Explained/Explained'
 import { IntervalCard, intervalColors } from '../../components/IntervalCard/IntervalCard'
 import { INTERVAL_SHORT } from '../../components/IntervalCard/intervalCopy'
 import { Lessons } from '../../components/Lessons/Lessons'
@@ -59,7 +60,9 @@ function IntervalView() {
           <h2>
             {low.name} to {high.name}: {name}
           </h2>
-          <p>An interval is the distance between two notes. Chords and scales are made of these.</p>
+          <p>
+            <Explained>An interval is the distance between two notes. Chords and scales are made of these.</Explained>
+          </p>
         </div>
         <RootPicker
           root={root}

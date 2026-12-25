@@ -4,6 +4,7 @@ import { BuildingBlocks } from '../../components/BuildingBlocks/BuildingBlocks'
 import { ChordDiagram } from '../../components/ChordDiagram/ChordDiagram'
 import { ChangeList } from '../../components/ChangeList/ChangeList'
 import { Choices } from '../../components/Choices/Choices'
+import { Explained } from '../../components/Explained/Explained'
 import { IntervalCard } from '../../components/IntervalCard/IntervalCard'
 import { Lessons } from '../../components/Lessons/Lessons'
 import { NoteRuler } from '../../components/NoteRuler/NoteRuler'
@@ -12,21 +13,23 @@ import { ScaleFormula } from '../../components/ScaleFormula/ScaleFormula'
 import { ShapeBreakdown } from '../../components/ShapeBreakdown/ShapeBreakdown'
 import { Waves } from '../../components/Waves/Waves'
 import { useExplore } from '../../explore/ExploreContext'
+import { term } from '../../glossary/terms'
 import {
-  CHORDS, chordType, findVoicings, fretCount, gapName, keysWithChord, lowestFret, meetingPoints, midiAt, pitchClassAt, rootNameFor, spell, spellTones,
+  CHORDS, chordType, commonVoicing, findVoicings, fretCount, gapName, keysWithChord, lowestFret, meetingPoints, midiAt, pitchClassAt, rootNameFor, spell, spellTones,
   plainLabel, rootMidi, toneColorVar, toneHertz, toneName, voicingKeys, voicingPositions, voicingText, type ChordGroup, type FretPosition, type SpelledTone,
 } from '../../music'
 import { usePlayNotes, useSettings, useSound } from '../../settings/SettingsContext'
 import { fillText } from '../shared/fillText'
+import { chordHand, holdText, placeText } from '../shared/hands'
 import { keepInView } from '../shared/keepInView'
 import { changeSentence, listWords } from '../shared/sentences'
 import { describeNote, toneMarks } from '../shared/toneMarks'
-import { CHORD_COPY, CHORD_EXAMPLE, CHORD_READING, TONE_ROLES } from './chordCopy'
+import { CHORD_COPY, CHORD_EXAMPLE, CHORD_NAME_TERMS, CHORD_READING, TONE_ROLES } from './chordCopy'
 
-const GROUPS: { id: ChordGroup; label: string }[] = [
-  { id: 'triad', label: 'Basics' },
-  { id: 'seventh', label: 'Sevenths' },
-  { id: 'colour', label: 'Colours' },
+const GROUPS: { id: ChordGroup; label: string; about: string }[] = [
+  { id: 'triad', label: 'Basics', about: 'triad' },
+  { id: 'seventh', label: 'Sevenths', about: 'seventhChord' },
+  { id: 'colour', label: 'Colours', about: 'colour' },
 ]
 
 /** Any chord: where it is on the neck, what it's made of and why, and how to play it. */
@@ -41,7 +44,10 @@ function ChordView() {
   const { settings } = useSettings()
   const play = useSound()
   const playNotes = usePlayNotes()
-  const [shapeIndex, setShapeIndex] = useState<number | null>(null)
+  /** The shape on the neck, "usual" for the most common one, or null to show every note alike. */
+  const [picked, setPicked] = useState<number | 'usual' | null>('usual')
+  /** True after picking from the cards further down, where the neck has to follow. */
+  const [pinned, setPinned] = useState(false)
   const [clicked, setClicked] = useState<FretPosition | null>(null)
 
   const type = chordType(selection.chord)
@@ -51,6 +57,8 @@ function ChordView() {
   const symbol = rootName + type.symbol
   const copy = CHORD_COPY[type.id]
   const voicings = findVoicings(selection.root, type.id, settings.frets)
+  const usual = commonVoicing(voicings)
+  const shapeIndex = picked === 'usual' ? usual : picked
   // The neck can get shorter while a high shape is selected.
   const shape = shapeIndex === null ? undefined : voicings[shapeIndex]
   const marks = toneMarks({ tones, frets: settings.frets, labels: settings.labels, focus: shape && voicingKeys(shape) })
@@ -69,8 +77,8 @@ function ChordView() {
     return { symbol: name + chordType(id).symbol, tones: spellTones(name, chordType(id).tones) }
   })
 
-  // The string-by-string table follows the picked shape, or shows the easiest one.
-  const shown = shape ?? voicings[0]!
+  // The string-by-string table follows the picked shape, or shows the most common one.
+  const shown = shape ?? voicings[usual]!
   const played = voicingPositions(shown).map(pitchClassAt)
   const missing = tones.filter((t) => !played.includes(t.pc))
 
@@ -81,15 +89,15 @@ function ChordView() {
 
   function pickShape(i: number) {
     setClicked(null)
-    setShapeIndex(i === shapeIndex ? null : i)
-    if (i !== shapeIndex) playNotes(voicingPositions(voicings[i]!).map(midiAt))
+    setPicked(i)
+    playNotes(voicingPositions(voicings[i]!).map(midiAt))
   }
 
   const caption = clicked
     ? describeNote(pitchClassAt(clicked), tones, title)
     : shape
-      ? `One way to play ${symbol}: ${voicingText(shape)}, from low E to high e. The faint dots are the same notes elsewhere.`
-      : `Every ${listWords(tones.map((t) => t.name))} on the neck. Pick a shape below to see one way to play them together.`
+      ? `${shapeIndex === usual ? `The most common way to hold ${symbol}` : `Another way to hold ${symbol}`}: ${holdText(shape)}`
+      : `Every ${listWords(tones.map((t) => t.name))} on the neck. Pick a shape above to see how to hold it.`
 
   return (
     <article>
@@ -97,7 +105,9 @@ function ChordView() {
         <div className="page-title">
           <h2>{title}</h2>
           <span className="page-title__symbol">{symbol}</span>
-          <p>{copy.idea}</p>
+          <p>
+            <Explained>{copy.idea}</Explained>
+          </p>
         </div>
         <RootPicker
           root={selection.root}
@@ -109,6 +119,7 @@ function ChordView() {
             <Choices
               key={g.id}
               label={g.label}
+              about={g.about}
               options={CHORDS.filter((c) => c.group === g.id)}
               value={type.id}
               onPick={(chord) => select({ chord })}
@@ -117,7 +128,37 @@ function ChordView() {
         </div>
       </div>
 
-      <BoardBand marks={marks} onPositionClick={onPositionClick} label={`Fretboard showing ${title}`} caption={caption} onReset={shape && (() => setShapeIndex(null))} />
+      <BoardBand
+        marks={marks}
+        hand={shape && chordHand(shape)}
+        controls={
+          <Choices
+            label="How to hold it"
+            about="shape"
+            options={[
+              ...voicings.map((v, i) => ({ id: String(i), name: `${v.family} shape · ${placeText(v)}` })),
+              { id: 'all', name: 'Every note' },
+            ]}
+            value={shape ? String(shapeIndex) : 'all'}
+            onPick={(id) => {
+              if (id !== 'all') return pickShape(Number(id))
+              setClicked(null)
+              setPicked(null)
+            }}
+          />
+        }
+        onPositionClick={onPositionClick}
+        label={`Fretboard showing ${title}`}
+        caption={caption}
+        onReset={
+          pinned
+            ? () => {
+                setPinned(false)
+                setPicked(null)
+              }
+            : undefined
+        }
+      />
 
       <Lessons
         items={[
@@ -137,6 +178,11 @@ function ChordView() {
                 </p>
                 <h4>Reading “{symbol}”</h4>
                 <p>{fill(CHORD_READING[type.id])}</p>
+                {CHORD_NAME_TERMS[type.id].map((id) => (
+                  <p key={id}>
+                    <b>Why “{term(id).word.toLowerCase()}”?</b> {term(id).name}
+                  </p>
+                ))}
                 <p className="mute">
                   Is hertz or the word interval new to you? Read <a href={hrefTo({ page: 'intervals' })}>why notes fit together</a>{' '}
                   first. This page builds on it.
@@ -157,7 +203,7 @@ function ChordView() {
                 </p>
                 <p>
                   The recipe for {title} is <b>{tones.map((t) => t.label).join(' – ')}</b>. A number alone means:
-                  take that note as it is. A <b>b</b> in front means one fret lower, a <b>#</b> one fret higher.
+                  take that note as it is. A <b>b</b> in front (say “flat”) means one fret lower, a <b>#</b> (say “sharp”) one fret higher.
                   {tones.some((t) => t.label === '9') && ' After 7 the scale starts again, so 8 is the root and 9 is the 2, an octave up.'}
                 </p>
                 <p>
@@ -354,8 +400,19 @@ function ChordView() {
             body: (
               <>
                 <p>
-                  Pick a shape to see it on the neck. Each is named after the open chord it comes from. Slide that shape up, and your finger
-                  (or a barre) does the job the nut did before.
+                  Pick a shape to see it on the neck. The buttons above the neck do the same, so you don't have to come down here for it.
+                </p>
+                <h4>Why they are called C, A, G, E and D shape</h4>
+                <p>
+                  Each shape is named after the open chord it comes from, not after the chord you are playing. {symbol} in “A shape” means: it
+                  looks like an open A chord, moved up until its root is {rootName}. When you move an open chord up, the nut can't stop the
+                  open strings any more. Your index finger has to do that, often flat across several strings. That is a barre.
+                </p>
+                <h4>How to read the boxes</h4>
+                <p>
+                  A box is the neck standing upright: the thick low E string on the left, the thin one on the right. The dots are your
+                  fingertips, a ring above a string means it rings open, and × means don't play it. A number on the side is the fret of the top
+                  row. The short form {voicingText(shown)} says the same in one line: one fret per string, from low E to high e.
                 </p>
                 <div className="card-row" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))' }}>
                   {voicings.map((v, i) => (
@@ -367,6 +424,7 @@ function ChordView() {
                       aria-label={`${symbol}, ${v.family} shape, ${voicingText(v)}`}
                       onClick={(e) => {
                         pickShape(i)
+                        setPinned(true)
                         keepInView(e.currentTarget)
                       }}
                     >
@@ -380,6 +438,10 @@ function ChordView() {
                   The {shown.family} shape, string by string ({voicingText(shown)})
                 </h4>
                 <ShapeBreakdown voicing={shown} tones={tones} />
+                <p>
+                  The fingers are a suggestion. They follow the usual rule: index finger on the lowest fret, then one finger per fret. If another
+                  finger feels better or makes the next chord easier to reach, use that.
+                </p>
                 {voicingPositions(shown).length > tones.length && (
                   <p>
                     You play {voicingPositions(shown).length} strings, but the chord has only {tones.length} different notes. So some appear

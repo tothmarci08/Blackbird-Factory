@@ -1,1 +1,1 @@
-export { Fretboard, type FretMark, type FretboardProps } from './Fretboard'
+export { Fretboard, type FretMark, type Hand, type FretboardProps } from './Fretboard'

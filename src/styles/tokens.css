@@ -29,6 +29,9 @@
   --board-label: #9d8f86;
   --board-label-strong: #efe2d0;
   --board-caption: #cbbfb6;
+  /* Rings, finger numbers and bars that show how to hold a shape */
+  --board-hand: #fff6e6;
+  --board-hand-ink: #1c120d;
   --board-note-neutral: #5b4a40;
   --board-note-neutral-ink: #f2e9e1;
 

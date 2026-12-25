@@ -7,7 +7,7 @@
  */
 import { isChordId, isIntervalLabel, isScaleId, noteName, pitchOfName, type ChordId, type KeyMode, type ScaleId } from '../music'
 
-export const PAGES = ['neck', 'intervals', 'chords', 'scales', 'circle', 'settings'] as const
+export const PAGES = ['neck', 'intervals', 'chords', 'scales', 'circle', 'words', 'settings'] as const
 export type Page = (typeof PAGES)[number]
 
 export interface Selection {
@@ -43,7 +43,7 @@ export function parseHash(hash: string, previous: Selection): Selection {
 }
 
 export function formatHash(s: Selection): string {
-  if (s.page === 'settings') return '#/settings'
+  if (s.page === 'settings' || s.page === 'words') return `#/${s.page}`
   // Flats keep the address readable, because # has its own meaning there.
   const root = `root=${noteName(s.root, 'flat')}`
   const type = { neck: '', intervals: `&type=${encodeURIComponent(s.interval)}`, chords: `&type=${s.chord}`, scales: `&type=${s.scale}`, circle: `&type=${s.mode}` }[s.page]

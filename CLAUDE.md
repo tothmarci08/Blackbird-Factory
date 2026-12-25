@@ -87,19 +87,21 @@ src/
                     spelling (Eb or D#), acoustics (hertz, ratios, overtones, 5ths), chords, voicings (playable shapes), scales, keys
   components/
     Fretboard/      the neck as SVG; geometry.ts holds the tested layout maths
-    BoardBand/      the full-width neck with its caption, used by every Explore page
+    BoardBand/      the full-width neck with its caption and shape buttons, used by every Explore page
     BuildingBlocks/ notes as circles with the gaps between them
     IntervalCard/   one interval explained: its name, hertz, waves, and why it sounds that way
     Lessons/        the explanations under the neck: numbered cards with a picture, the text and an "In short"
     Waves/ FifthsChain/ OvertoneRow/ OvertoneMatch/ ScaleFormula/ (a formula held against the major scale)
     ChangeList/     what each note does from chord to chord
     ShapeBreakdown/ a chord shape, string by string
+    Explained/      turns music words in a text into buttons that explain them, and the small window they open
     ThemeSwitch/    the day and night switch in the header
     NoteRuler/ ChordDiagram/ CircleOfFifths/ RootPicker/ Choices/ Segmented/
   explore/          the chosen page, root, chord, scale and key, kept in the address (#/chords?root=C&type=min)
   settings/         Settings type, localStorage parsing, React context, useSound(), usePlayNotes()
+  glossary/         terms.ts: every music word, what it means and why it is called that. Feeds Explained and the Words page
   sound/            plucked-string synth
-  pages/            neck, intervals, chords, scales, circle, settings. Texts sit in chordCopy.ts, scaleCopy.ts, progressions.ts
+  pages/            neck, intervals, chords, scales, circle, words, settings. Texts sit in chordCopy.ts, scaleCopy.ts, progressions.ts
   pages/shared/     dots for chords and scales, generated sentences, shared page layout CSS
   styles/           tokens.css (all colours) and global.css
 ```
@@ -115,6 +117,11 @@ src/
 - Play sounds through `useSound()` or `usePlayNotes()`, which respect the sound setting. Never call the synth directly from a page.
 - **Explain, don't just describe.** Never only say a sound is "dark" or "tense". Say why: use hertz, simple ratios (3 : 2), how
   often waves meet, and how far each note is from a calm one. Never drop a term like "minor 3rd" without explaining or linking it.
+- **Explain every name.** When a music word or naming tradition appears, say what it means and why it is called that. Add new words to
+  `src/glossary/terms.ts` with a `match`, and they are linked automatically in every `Lessons` card and `<Explained>` text. Hedge
+  where the history is unclear.
+- **Show how to hold it on the main neck.** Chords and scale positions pass a `hand` to `BoardBand` (rings, finger numbers, barre, ×). One
+  shape at a time, the most common first, with the others as buttons above the neck. Fingers come from `src/music/fingering.ts`.
 - **Go deep.** The owner wants explanations that build up full understanding. Work out an example with the real notes on screen,
   say why at every step, and link to what it builds on. One idea per `Lessons` card, in an order where each builds on the last.
 - Write explanations with `{b3}` or `{b3:hz}` placeholders and `fillText()`, so they name the real notes on screen.
